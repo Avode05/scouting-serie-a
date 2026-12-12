@@ -1,0 +1,385 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Scouting Serie A 2026/27</title>
+<meta name="claude:search" content="Web app di match analysis e scouting sulla Serie A 2026/27: per ognuna delle 20 squadre e per 25 giocatori elenca 7 qualità e 7 difetti, con statistiche avanzate (xG, tiri, occasioni create, intercetti) e il giudizio su che ruolo avrebbero in un top club europeo. Ha una dashboard con xG prodotti e concessi delle squadre, voti FotMob dei giocatori e l'impatto previsto nella giornata, più formazioni e schede filtrabili. Stile da tabellone svizzero: bianco, nero e rosso.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;600&family=Barlow+Condensed:wght@700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#f3f6f4,#0c1310);--card:light-dark(#ffffff,#131d18);--ink:light-dark(#0f1a15,#e8efeb);--mut:light-dark(#56665e,#9aaba2);
+--line:light-dark(#dde5e1,#24312a);--soft:light-dark(#eef3f0,#1a2620);--pri:light-dark(#0f7b4f,#3ccf8e);--pri-soft:light-dark(#e3f4ec,#143a2a);
+--ok:light-dark(#0f7b4f,#3ccf8e);--red:light-dark(#c92a2a,#ff8787);--amber:light-dark(#b35c00,#ffc078);
+--sh:0 1px 2px rgba(10,30,20,.05),0 8px 24px rgba(10,30,20,.06);--r:14px}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Barlow,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3,.big,.score{font-family:'Barlow Condensed',Barlow,sans-serif;font-weight:700;line-height:1.08;margin:0;letter-spacing:.2px}
+h1{font-size:clamp(32px,5vw,48px)}h2{font-size:clamp(26px,3.6vw,34px);margin:0 0 16px}h3{font-size:22px}h4{font-size:15px;margin:0 0 4px}
+.wrap{max-width:1240px;margin:0 auto;padding:0 18px}
+header{background:#0c5139 linear-gradient(135deg,#0b3d2e,#0f6a45);color:#fff;padding:26px 0 0}
+header p{color:#cfe7dc;margin:8px 0 0;max-width:72ch}
+nav{display:flex;gap:6px;overflow-x:auto;padding:18px 0 14px}
+nav a{flex:none;color:#e6f4ed;text-decoration:none;padding:10px 16px;border-radius:999px;font-weight:600;background:rgba(255,255,255,.08)}
+nav a:hover{background:rgba(255,255,255,.16)}
+nav a[aria-current]{background:#fff;color:#0b3d2e}
+a{color:var(--pri)}
+a:focus-visible,button:focus-visible,select:focus-visible,input:focus-visible,summary:focus-visible{outline:3px solid var(--pri);outline-offset:2px}
+nav a:focus-visible{outline-color:#fff}
+section{padding:30px 0 56px}section[hidden]{display:none}
+.bar{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:16px}
+select,input,button{font:inherit;font-size:16px;min-height:44px;padding:8px 14px;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:10px}
+button{cursor:pointer;font-weight:600}button[aria-pressed=true]{background:var(--pri);border-color:var(--pri);color:light-dark(#fff,#0c1310)}
+button:disabled{opacity:.4;cursor:not-allowed}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(340px,1fr));gap:18px}
+@media(max-width:420px){.grid{grid-template-columns:minmax(0,1fr)}}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:16px 18px;box-shadow:var(--sh)}
+.card h3{display:flex;justify-content:space-between;gap:10px;align-items:center;flex-wrap:wrap}
+.meta{color:var(--mut);font-size:14px;margin:4px 0 8px}
+.note{font-size:15px;color:var(--mut);max-width:85ch}
+.lv{font-family:Barlow,sans-serif;font-size:13px;font-weight:600;padding:3px 10px;border-radius:999px;background:var(--soft);color:var(--ink);white-space:nowrap}
+.lv.top{background:var(--pri-soft);color:var(--pri)}
+.nums{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:10px 0;background:var(--soft);border-radius:10px;padding:10px}
+.nums div{font-size:12px;color:var(--mut);line-height:1.2}
+.nums b{display:block;font:700 20px 'Barlow Condensed',sans-serif;color:var(--ink)}
+.nums b.neg{color:var(--red)}
+.qd{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px;font-size:14.5px;margin-top:6px}
+@media(max-width:540px){.qd{grid-template-columns:minmax(0,1fr)}}
+.qd ol{margin:4px 0 0;padding-left:20px}.qd li{margin-bottom:4px}
+.qd h4{color:var(--ok);font-size:15px}.qd h4.neg{color:var(--red)}
+.verdict{background:var(--soft);border-radius:10px;padding:10px 12px;font-size:14.5px;margin-top:12px}
+details{margin-top:8px}summary{cursor:pointer;font-weight:600;min-height:32px}
+.pitch{background:repeating-linear-gradient(0deg,#1e7a4c 0 34px,#1a7045 34px 68px);border-radius:12px;padding:16px 8px;display:grid;gap:14px;margin:12px 0;position:relative;box-shadow:inset 0 0 0 2px rgba(255,255,255,.25)}
+.pitch .row{display:flex;justify-content:space-evenly;gap:6px;flex-wrap:wrap;position:relative}
+.pitch span{background:#fff;color:#0f1a15;font-size:13px;font-weight:600;padding:5px 9px;text-align:center;min-width:76px;border-radius:999px;box-shadow:0 2px 6px rgba(0,0,0,.18);display:inline-flex;gap:6px;align-items:center;justify-content:center}
+.pitch span em{font-style:normal;font:700 13px 'Barlow Condensed',sans-serif;background:#0b3d2e;color:#fff;border-radius:999px;padding:0 6px}
+.pitch span.w{outline:2px dashed #ffd43b;outline-offset:1px}
+.imp{font-size:13px;font-weight:600;padding:3px 10px;border-radius:999px;white-space:nowrap}
+.imp.ALTO{background:light-dark(#d3f9d8,#143a22);color:light-dark(#1b5e20,#8ce99a)}
+.imp.MEDIO{background:light-dark(#fff3bf,#3a3110);color:light-dark(#7a4a00,#ffd43b)}
+.imp.BASSO{background:light-dark(#ffe3e3,#3d1717);color:light-dark(#9b1c1c,#ffa8a8)}
+.imp.FUORI{background:var(--soft);color:var(--mut)}
+.match{border-left:4px solid var(--pri);background:var(--soft);border-radius:0 10px 10px 0;padding:10px 12px;margin-bottom:12px}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px;font-size:15px}
+@media(max-width:700px){.two{grid-template-columns:minmax(0,1fr)}}
+.score{font-size:40px;color:var(--pri)}.score small{font-size:16px;color:var(--mut);margin-left:2px}
+.mods{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}
+.mods button{min-height:36px;padding:4px 10px;font-size:14px;border-radius:999px}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:14px;margin-bottom:24px}
+.kpi{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:14px 16px;box-shadow:var(--sh);border-top:4px solid var(--pri)}
+.kpi.r{border-top-color:var(--amber)}
+.kpi .big{font-size:42px;display:block;color:var(--ink)}.kpi.r .big{color:var(--amber)}
+.kpi span{font-size:14px;color:var(--mut)}
+.dgrid{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:18px}
+.dgrid .wide{grid-column:1/-1}
+@media(max-width:860px){.dgrid{grid-template-columns:minmax(0,1fr)}}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:16px 18px;box-shadow:var(--sh)}
+.panel svg{width:100%;height:auto;display:block}
+.panel svg text{font:12px Barlow,sans-serif;fill:var(--mut)}
+.panel svg text.lab{fill:var(--ink);font-weight:600}
+.panel svg .gl{stroke:var(--line);stroke-width:1}
+.panel svg .avg{stroke:var(--mut);stroke-dasharray:4 4;stroke-width:1}
+.panel svg circle.pt{fill:var(--pri);stroke:var(--card);stroke-width:2}
+.panel svg circle.hit{fill:transparent;cursor:pointer}
+.rrow{display:grid;grid-template-columns:8.5em minmax(0,1fr) 3em;gap:8px;align-items:center;font-size:14px;min-height:22px}
+.rtrack{position:relative;height:2px;background:var(--line)}
+.rtrack i{position:absolute;top:-5px;width:12px;height:12px;border-radius:50%;background:light-dark(#1c2b24,#e3ece7);transform:translateX(-50%);box-shadow:0 0 0 2px var(--card)}
+.rrow.r .rtrack i{background:var(--pri)}
+.raxis{display:grid;grid-template-columns:8.5em minmax(0,1fr) 3em;gap:8px;font-size:12px;color:var(--mut)}
+.raxis div{display:flex;justify-content:space-between}
+.dot{display:inline-block;width:10px;height:10px;border-radius:50%;background:light-dark(#1c2b24,#e3ece7);vertical-align:middle}.dot.r{background:var(--pri)}
+.ilist{display:grid;gap:10px}.ilist div{font-size:14.5px;line-height:1.7}
+#tip{position:fixed;pointer-events:none;background:var(--ink);color:var(--bg);font-size:13px;padding:6px 10px;border-radius:8px;max-width:260px;z-index:9;display:none}
+.mini{width:100%;border-collapse:collapse;font-size:13px}.mini th,.mini td{text-align:left;padding:4px 6px;border-bottom:1px solid var(--line)}
+.links a{display:inline-block;padding:10px 0;min-height:44px}
+.grid{align-items:start}
+details.fold{margin:0}
+.fold>summary{list-style:none;cursor:pointer;display:grid;grid-template-columns:minmax(0,1fr) auto;column-gap:12px;align-items:center;min-height:44px}
+.fold>summary::-webkit-details-marker{display:none}
+.fold>summary h3{grid-column:1}.fold>summary .meta{grid-column:1;display:block;margin:4px 0 0}
+.fold>summary::after{content:"";grid-column:2;grid-row:1/3;width:10px;height:10px;border-right:2.5px solid var(--mut);border-bottom:2.5px solid var(--mut);transform:rotate(45deg);transition:transform .15s;margin-right:4px}
+.fold[open]>summary::after{transform:rotate(-135deg)}
+.fold[open]>summary{margin-bottom:8px}
+.fold>summary:hover h3{color:var(--pri)}
+@media(prefers-reduced-motion:reduce){.fold>summary::after{transition:none}}
+footer{border-top:1px solid var(--line);padding:18px 0 40px;color:var(--mut);font-size:14px}
+footer .src{font-size:12px;line-height:1.5;margin-top:10px}
+</style>
+</head>
+<body>
+<header><div class="wrap">
+ <h1>Scouting Serie A 2026/27</h1>
+ <p>Match analysis e scouting sulla Serie A 2026/27 dopo 14 giornate: 20 squadre e 25 giocatori, ognuno con 7 qualità e 7 difetti, valutati sul metro di un top club europeo. Dati aggiornati al 12/12/2026.</p>
+ <nav id="nav">
+  <a href="#dashboard">Dashboard</a><a href="#giornata">Giornata 15</a><a href="#squadre">Squadre</a><a href="#giocatori">Giocatori</a>
+ </nav>
+</div></header>
+<main class="wrap">
+<section id="dashboard" hidden>
+ <h2>Dashboard</h2>
+ <div class="kpis" id="kpis"></div>
+ <div class="dgrid">
+  <div class="panel wide"><h3>Come giocano le 20 squadre</h3><p class="note">xG prodotti contro xG concessi, dati Opta delle prime 14 giornate. In basso a destra le squadre che creano tanto e concedono poco. Le linee tratteggiate sono le medie del campionato. Passa sopra un punto per i dettagli.</p><div id="scat"></div>
+   <details><summary>Vedi i dati in tabella</summary><div id="scatT"></div></details></div>
+  <div class="panel"><h3>Voto medio FotMob dei nostri giocatori</h3><p class="note"><span class="dot r"></span> ★ profili da top club &nbsp; <span class="dot"></span> altri</p><div id="rat"></div></div>
+  <div class="panel"><h3>Giornata 15: chi può incidere</h3><div id="impd"></div><h3 style="margin-top:22px">Formazione principale</h3><div id="f1"></div></div>
+ </div>
+</section>
+<section id="giornata" hidden>
+ <h2>Giornata 15: le 3 formazioni</h2>
+ <p class="note">Analisi del 12/12/2026 alle 15:15. Udinese-Frosinone è già finita 2-3, Cagliari-Venezia è in corso. Le altre partite si giocano tra sabato e lunedì. Le probabili formazioni vengono da Fantacalcio.it e Sky Sport; dove le due fonti non concordano è scritto nella scheda.</p>
+<div id="gF"></div>
+</section>
+<section id="squadre" hidden>
+ <h2>Le 20 squadre</h2>
+ <p class="note">Tocca una squadra per aprire la scheda completa.</p>
+ <p class="note">In ogni scheda c'è l'analisi della partita della 15ª giornata, squadra e avversario, quando gioca almeno uno dei nostri 25 giocatori.</p>
+ <div class="bar"><input id="tq" type="search" placeholder="Cerca squadra o allenatore" aria-label="Cerca squadra"><select id="ts" aria-label="Ordina squadre"><option value="pos">Ordina per classifica</option><option value="xg">xG prodotti</option><option value="xga">xG concessi (meno è meglio)</option><option value="diff">Gol meno xG</option><option value="poss">Possesso</option></select><button type="button" data-all="tlist" data-v="1">Apri tutte</button><button type="button" data-all="tlist" data-v="0">Chiudi tutte</button></div>
+ <div class="grid" id="tlist"></div>
+</section>
+<section id="giocatori" hidden>
+ <h2>I 25 giocatori</h2>
+ <p class="note">Tocca un giocatore per aprire la scheda completa.</p>
+ <div class="bar"><select id="pr" aria-label="Ruolo"><option value="">Tutti i ruoli</option><option value="P">Portieri</option><option value="D">Difensori</option><option value="C">Centrocampisti</option><option value="A">Attaccanti</option></select>
+ <select id="ps" aria-label="Ordina giocatori"><option value="">Ordine per ruolo</option><option value="min">Minuti giocati</option><option value="xg">xG ogni 90'</option><option value="t">Tiri ogni 90'</option><option value="oc">Occasioni create ogni 90'</option><option value="rec">Recuperi ogni 90'</option><option value="pp">% passaggi riusciti</option></select>
+ <input id="pq" type="search" placeholder="Cerca giocatore o club" aria-label="Cerca giocatore"><button type="button" data-all="plist" data-v="1">Apri tutte</button><button type="button" data-all="plist" data-v="0">Chiudi tutte</button></div>
+ <div class="grid" id="plist"></div>
+</section>
+
+</main>
+<div id="tip" role="tooltip"></div>
+<footer><div class="wrap">Analisi del 12/12/2026. Le probabili formazioni e le condizioni fisiche cambiano: ricontrolla prima di ogni partita.<div class="src"><p><b>Fonti:</b> <b>FotMob</b> (fotmob.com), consultato il 12/12: voto medio partita per partita e xA. Dalla scheda di ogni giocatore si aprono heatmap e mappa dei tiri. · <b>Video:</b> highlights gratuiti su YouTube (canale ufficiale Serie A e DAZN), collegati da ogni scheda giocatore. · <b>Opta Analyst</b> (theanalyst.com), consultato il 12/12 tramite Chrome: xG, tiri, conduzioni, contrasti e duelli fino alla 14ª giornata, per chi ha almeno 450 minuti. · <b>FBref</b>, consultato il 12/12: statistiche dei portieri (parate, clean sheet, rigori). Quest'anno FBref non pubblica xG né statistiche avanzate. · <b>Lega Serie A</b> (legaseriea.it), statistiche ufficiali 2026/27 consultate il 12/12: xG, tiri, possesso, passaggi, intercetti e recuperi. · <b>Fantacalcio.it:</b> schede giocatore (altezza, nascita, piede, profilo tecnico redazionale), media voto, infermeria e probabili formazioni. · <b>Sky Sport:</b> probabili formazioni del 12/12. · <b>Wikipedia:</b> classifica, allenatori e risultati all'11/12.</p><p><b>Limiti:</b> Niente dati di tracking completi: le alternative gratuite sono le heatmap di FotMob e gli highlights. SkillCorner e StatsBomb pubblicano tracking gratuito solo per poche partite del passato, non per questa Serie A. WhoScored blocca l'accesso automatico. · Sofascore richiede un captcha: al suo posto ci sono i voti di FotMob. · Opta e Lega Serie A misurano in modo diverso xG e intercetti (per esempio Frattesi: 4,48 xG per Opta, 5,02 per la Lega). Nelle schede ci sono entrambi i valori. · Udinese e Frosinone hanno 15 partite, le altre 14. · I "tocchi in area" corrispondono alla sigla TINAAVV usata dalla Lega.</p></div></div></footer>
+
+<script>
+{
+// [nome, pos, allenatore, modulo, gioco, GF, xG, GS, xGA, poss, tiri, tiriSubiti, qualità[5], difetti[5], piano]
+const T=[
+["Lazio",1,"Gennaro Gattuso","4-3-3","Pressing intenso, mezzali d'inserimento, tridente rapido",32,22.01,12,17.5,55,194,160,["Pressing medio-alto: concede 13 passaggi per ogni azione difensiva (PPDA)","Difesa compatta: 17,5 xG concessi, sesto dato del campionato","Ripartenze veloci: 36 attacchi diretti, secondo dato insieme al Venezia","Le mezzali attaccano l'area: Frattesi ha 4,5 xG","Costringe a tirare da lontano: solo il 63,5% dei tiri subiti arriva da dentro l'area","Palleggio pulito: 87,5% di passaggi riusciti","43 azioni costruite dal basso arrivate al tiro e 6 in gol, il dato più alto"],["Segna molto sopra le attese: 32 gol con 22 xG, quasi 10 in più","Volume offensivo da metà classifica: 198 tiri","Recupera poco in alto: 82 palloni nella metà campo avversaria","Solo 10 recuperi alti finiti in un tiro (12%)","Manca un centravanti che dia peso in area","Solo 42 cross: poco gioco sulle fasce","314 tocchi nell'area avversaria, contro i 508 dell'Inter"],"Togliere tempo ai mediani per staccarli dalle mezzali, seguire Frattesi negli inserimenti, accettare il possesso: la Lazio produce poco volume."],
+["Roma",2,"Gian Piero Gasperini","3-4-2-1","Marcature a uomo su tutto il campo, pressing alto, esterni offensivi",40,35.34,12,18.32,58,261,164,["139 palloni recuperati in alto, il dato più alto del campionato","Pressing intenso: PPDA 10,3, secondo solo al Frosinone","33 recuperi alti finiti in tiro, il dato più alto","35,3 xG, secondo volume offensivo","Costruisce bene: 58 azioni dal basso arrivate al tiro, 4 gol","453 tocchi nell'area avversaria, secondo dato","87% di passaggi riusciti su 8.257"],["Le marcature a uomo lasciano campo aperto quando si perde un duello","Gli esterni alti scoprono le spalle dei braccetti","Dipende da Malen: 12,9 xG solo suoi, più di un terzo del totale","Difesa sopra le attese: 12 gol subiti con 18,3 xG concessi","Solo 0,13 xG per tiro: tante conclusioni da fuori quando il pressing non riesce","Concede 164 tiri, più di Juventus, Milan, Inter e Lazio","Velocità di attacco 1,74 m/s: dopo il recupero tende a rallentare"],"Le punte vengono incontro per portare fuori i marcatori, poi si attacca lo spazio alle spalle dei braccetti."],
+["Inter",3,"Cristian Chivu","3-5-2","Quinti molto alti, due punte, palle inattive",40,37.42,21,16.88,60,285,153,["37,4 xG, il volume offensivo più alto","273 azioni da 10 o più passaggi, secondo dato","65 azioni costruite dal basso arrivate al tiro","102 recuperi alti con una linea di pressione a 44,6 metri, la più alta insieme al Como","508 tocchi nell'area avversaria","90,7% di passaggi riusciti su 8.891","71 cross, il dato più alto: i quinti riforniscono l'area"],["Subisce più di quanto concede: 21 gol con 16,9 xG","I quinti molto alti lasciano spazio alle spalle","Solo 25 attacchi diretti: poco pericolosa in transizione","Senza Calhanoglu la regia perde qualità","Partite spesso aperte: quando perde palla alta concede ripartenze","Azioni lunghe, 13,9 secondi in media: a volte diventa prevedibile","Pressing poco produttivo: 102 recuperi alti ma solo 20 finiti in tiro"],"Ripartenze rapide alle spalle dei quinti e pressione sul regista che sostituisce Calhanoglu."],
+["Milan",2,"Ruben Amorim","3-4-2-1","Difesa a 3, esterni a tutta fascia, due trequartisti",30,23.87,14,16.61,57,163,152,["6 gol nati da recuperi alti, il dato più alto","17,5% di conversione, la più alta","Difesa a 3 solida: 16,6 xG concessi","242 azioni da 10 o più passaggi: palleggio paziente","0,14 xG per tiro: sceglie bene quando tirare","88,5% di passaggi riusciti","Concede 55 tiri in porta, tra i dati più bassi"],["Velocità di attacco 1,44 m/s, la più lenta del campionato","Solo 171 tiri, pochi per una squadra di vertice","Segna 6 gol sopra le attese (30 con 23,9 xG)","Pressing poco aggressivo: PPDA 12,8","Fatica contro i blocchi bassi: pochi attacchi diretti (28)","280 tocchi nell'area avversaria, pochi per una squadra di vertice","Solo 53 cross: esterni poco serviti"],"Allargare il gioco per isolare i braccetti e pressare Modric."],
+["Como",5,"Cesc Fàbregas","4-2-3-1","Possesso, costruzione dal basso, trequartisti mobili",23,21.6,12,16.79,62,240,162,["319 azioni da 10 o più passaggi, il dato più alto","74 azioni costruite dal basso arrivate al tiro, il dato più alto","62% di possesso e 91% di passaggi riusciti","Pressione alta: linea a 44,6 metri e 112 recuperi alti","Difesa solida: 16,8 xG concessi","368 tocchi nell'area avversaria, quarto dato","Concede solo 44 tiri in porta, secondo dato dopo la Juventus"],["Solo 21,6 xG nonostante il possesso","0,09 xG per tiro: molte conclusioni da fuori","9,2% di conversione","Possesso spesso sterile: pochi attacchi diretti (26)","Ritmo basso: velocità di attacco 1,66 m/s","Azioni di 14 secondi, le più lunghe: gli avversari hanno tempo di riposizionarsi","Solo 83 tiri in porta su 240"],"Pressing alto sui centrali in costruzione e densità al centro per spegnere Paz."],
+["Frosinone",6,"Massimiliano Alvini","4-2-3-1","Aggressività, verticalità, molti uomini sopra la linea della palla",32,25.81,24,28.56,46,286,266,["Il pressing più intenso: PPDA 9,2","55 attacchi diretti, il dato più alto","Il più verticale: velocità di attacco 2,52 m/s","277 tiri, secondo volume","25,8 xG, quarto dato","449 tocchi nell'area avversaria, terzo dato","97 recuperi alti, 23 finiti in tiro"],["Concede 28,6 xG, secondo dato peggiore","Solo 45 azioni da 10 o più passaggi: non gestisce la palla","77% di passaggi riusciti, il dato più basso","0,09 xG per tiro: tira tanto ma male","Dopo la palla persa la difesa resta scoperta","Azioni brevissime: 6,1 secondi e 2,4 passaggi, la squadra non respira mai","Concede 87 tiri in porta, terzo dato peggiore"],"Saltare la prima pressione con palle lunghe e attaccare lo spazio lasciato dai terzini."],
+["Juventus",7,"Luciano Spalletti","3-4-2-1","Costruzione ragionata, due trequartisti, Woltemade punta",23,19.55,15,10.75,55,209,140,["10,8 xG concessi, di gran lunga il dato migliore","Solo 140 tiri subiti, il dato più basso","Pressione alta: linea a 43,7 metri e 110 recuperi alti","56 azioni costruite dal basso arrivate al tiro","Pressing ordinato: PPDA 11,6","Concede solo 41 tiri in porta, il dato più basso","87,7% di passaggi riusciti"],["Solo 19,6 xG prodotti","0 gol dalle 56 azioni costruite dal basso","0,09 xG per tiro","Solo 20 attacchi diretti: poca profondità","Nessun attaccante sopra i 3 gol","343 tocchi in area ma solo 74 tiri in porta","Velocità di attacco 1,69 m/s: ripartenze lente"],"Blocco basso e compatto, ripartenze sugli esterni: la Juventus concede pochissimo e serve pazienza."],
+["Bologna",8,"Raffaele Palladino","3-4-2-1","Difesa a 3, esterni alti, due mezze punte",18,21.88,15,20.3,48,184,162,["21,9 xG: crea più di quanto segna","Solo 52 tiri in porta subiti, tra i dati più bassi","Il 20,8% dei recuperi alti finisce in tiro","Ampiezza con gli esterni alti","37 azioni costruite dal basso arrivate al tiro","50 cross: gli esterni arrivano spesso sul fondo","85% di passaggi riusciti"],["18 gol con 21,9 xG: finalizzazione scarsa","0 gol da costruzione dal basso e da attacco diretto","Pressing poco aggressivo: PPDA 13,6","Solo 77 recuperi alti","9,3% di conversione","Solo 269 tocchi nell'area avversaria","48% di possesso: fatica a controllare le partite"],"Lasciargli il pallone, coprire Orsolini, aspettare l'errore in finalizzazione."],
+["Napoli",9,"Massimiliano Allegri","4-3-3","Equilibrio, lettura della partita, profondità di Hojlund",19,26.03,15,16.6,54,226,200,["Difesa solida: 16,6 xG concessi","26 xG prodotti, terzo dato","210 azioni da 10 o più passaggi","238 tiri","De Bruyne come rifinitore tra le linee","Concede solo 54 tiri in porta","87,9% di passaggi riusciti"],["19 gol con 26 xG: −7, il secondo spreco più grande","Solo 67 recuperi alti, tra i più bassi","Pressing basso: PPDA 13,8, linea a 40,7 metri","8% di conversione","Ritmo lento: velocità di attacco 1,79 m/s con pochi attacchi diretti","0,11 xG per tiro: ha bisogno di molti tentativi","Concede 200 tiri: tanti, anche se da lontano"],"Schermare De Bruyne e tenere la linea bassa per togliere spazio a Hojlund."],
+["Atalanta",9,"Maurizio Sarri","4-2-3-1","Possesso corto, linea alta",25,23.85,27,25.8,48,192,246,["Gol in linea con gli xG: 25 con 23,9","179 azioni da 10 o più passaggi","Il 21,6% dei recuperi alti finisce in tiro","Trequarti di qualità con De Ketelaere ed Elmas","41 azioni costruite dal basso arrivate al tiro","Il 42% dei tiri centra la porta (80 su 192)","87% di passaggi riusciti su 7.026"],["Concede 25,8 xG e 255 tiri","Pressa poco: PPDA 16,5","Linea alta senza pressione sulla palla: si espone alla profondità","Solo 74 recuperi alti","10,6% di tiri subiti trasformati: soffre in area","Concede 85 tiri in porta","Solo 287 tocchi nell'area avversaria"],"Pressing alto e palle lunghe alle spalle della linea alta."],
+["Genoa",11,"Daniele De Rossi","3-5-1-1","Blocco compatto, Messias a sostegno della punta",15,13.99,22,19.26,42,160,216,["Costringe a tirare da fuori: solo il 59% dei tiri subiti arriva da dentro l'area, il dato più basso","Concede 19,3 xG, valore da metà classifica","96 recuperi alti","Blocco compatto","Gol in linea con gli xG: 15 con 14","Osmajic: 6 gol con 4,5 xG, un riferimento affidabile","22 attacchi diretti, 2 in gol"],["14 xG prodotti, terzo dato più basso","Solo 45 tiri in porta, il dato più basso insieme al Parma","Pressing basso: PPDA 14,8","0 gol nati da recuperi alti","Poco palleggio: 111 azioni da 10 o più passaggi","42% di possesso e 81% di passaggi riusciti","Solo 33 cross e 210 tocchi nell'area avversaria"],"Allargare il gioco e crossare alle spalle dei quinti."],
+["Cagliari",12,"Fabio Pisacane","4-4-2","Squadra corta, ripartenze",11,15.01,21,25.64,40,141,254,["Il 23,9% dei recuperi alti finisce in tiro","Squadra corta che riparte","Mediana Winks-Adopo che dà ordine","Subisce meno di quanto concede: 21 gol con 25,6 xG","Velocità di attacco 1,90 m/s: cerca subito la profondità","Maldini: 5 gol con 3,8 xG","Possesso basso ma ordinato: 84% di passaggi riusciti"],["15 xG e 144 tiri, tra i dati più bassi","Si abbassa molto: PPDA 16,7, linea a 38,5 metri","259 tiri subiti","Solo 98 azioni avversarie pressate, il dato più basso","7,6% di conversione","175 tocchi nell'area avversaria, il dato più basso","Solo 28 cross"],"Possesso paziente e costringerli ad aprirsi."],
+["Torino",13,"Ignazio Abate","3-5-2","Difesa a 3, due punte, regia di Mandragora",18,15.78,22,20.43,48,149,216,["Concreto: 18 gol con 15,8 xG","Regia di Mandragora","Concede 20,4 xG, valore nella media","Comuzzo domina i duelli a terra","148 azioni da 10 o più passaggi","Adams: 5 gol con 2,7 xG","83% di passaggi riusciti"],["156 tiri, tra i più bassi","13 attacchi diretti, il dato più basso","Velocità di attacco 1,58 m/s, tra le più lente","Solo 9 recuperi alti finiti in tiro","Fasce poco offensive: 34 cross","Concede 216 tiri","Solo 215 tocchi nell'area avversaria"],"Pressing su Mandragora e superiorità sulle fasce."],
+["Monza",14,"Ivan Jurić","3-4-2-1","Uomo contro uomo, intensità",22,21.51,29,21.75,43,181,194,["Intensità nei duelli uomo contro uomo","Gol in linea con gli xG: 22 con 21,5","Il 22,5% dei recuperi alti finisce in tiro","Varela come riferimento in area","74 tiri in porta","Varela: 12 gol con 7,6 xG, finalizzatore fuori scala","46 cross: cerca spesso l'area"],["Subisce oltre le attese: 29 gol con 21,8 xG concessi","Pressing basso: PPDA 15,3","Solo 80 azioni da 10 o più passaggi","Solo 18 azioni costruite dal basso arrivate al tiro","43% di possesso","82% di passaggi riusciti","Concede 82 tiri in porta"],"Rotazioni continue per rompere le marcature a uomo; marcare Varela anche sulle palle inattive."],
+["Lecce",14,"Eusebio Di Francesco","4-3-3","Ali larghe, linea alta",14,17.63,27,26.73,40,159,193,["106 recuperi alti","Pressione alta: linea a 43,1 metri","Molto verticale: velocità di attacco 2,08 m/s, secondo dato","Ali veloci in campo aperto","Pericoloso sui calci piazzati con Tiago Gabriel","Gallo fornisce 38 cross dalla sinistra","193 tiri subiti, meno delle altre squadre della zona bassa"],["Solo l'8,5% dei recuperi alti finisce in tiro, il dato più basso","17,6 xG prodotti","Solo 56 azioni da 10 o più passaggi e 8 costruzioni dal basso","77,5% di passaggi riusciti","Concede 26,7 xG","40% di possesso","Solo 221 tocchi nell'area avversaria"],"Attaccare la profondità e cercare i duelli aerei lontano da Tiago Gabriel."],
+["Fiorentina",16,"Paolo Vanoli","4-3-3","Ampiezza, punta di riferimento",20,23.2,30,19.88,48,233,178,["Il 25,7% dei recuperi alti finisce in tiro, il dato più alto","105 recuperi alti","23,2 xG e 237 tiri","Concede 19,9 xG, valore da squadra di metà classifica","Attacchi diretti efficaci: 3 gol su 24","333 tocchi nell'area avversaria, sesto dato","86% di passaggi riusciti"],["30 gol subiti con 19,9 xG concessi: +10, lo scarto peggiore","Il 96,7% dei gol subiti arriva da dentro l'area","20 gol con 23,2 xG","8,4% di conversione","Pochi tiri in porta rispetto al volume: 78 su 237","Concede 74 tiri in porta","Mastantuono tira 50 volte ma con 0,08 xG per tiro: molte conclusioni forzate"],"Palle inattive e pressing sulla costruzione."],
+["Venezia",17,"Davide Nicola","3-5-2","Pragmatismo, lavoro sulle seconde palle",10,21.82,26,25.28,49,204,209,["21,8 xG, quasi quanto la Lazio","208 tiri","36 attacchi diretti","160 azioni da 10 o più passaggi","Lavoro sulle seconde palle","49 cross","85,6% di passaggi riusciti"],["10 gol con 21,8 xG: −11,8, lo spreco più grande","4,8% di conversione, la più bassa","0 gol dalle 27 azioni costruite dal basso","Concede 25,3 xG","Pressing basso: PPDA 14,8, linea a 39,7 metri","Solo 58 tiri in porta su 208","Concede 80 tiri in porta"],"Possesso paziente e attacco ai braccetti. I gol arriveranno: attenzione al cambio di tendenza."],
+["Sassuolo",18,"Roberto D'Aversa","4-3-3","Tridente tecnico, più copertura",17,17.26,33,29.31,46,184,242,["99 recuperi alti","148 azioni da 10 o più passaggi","Tridente tecnico","86% di passaggi riusciti","3 gol da azioni costruite dal basso","Laurientè porta palla: 128 conduzioni progressive","262 tocchi nell'area avversaria"],["Concede 29,3 xG, il dato peggiore","Il pressing meno aggressivo: PPDA 17,5","246 tiri subiti","Solo il 12% dei recuperi alti finisce in tiro","23 cross, il dato più basso","Concede 96 tiri in porta, il dato peggiore","L'85% dei gol subiti arriva da dentro l'area"],"Tiri da fuori e attacco ai terzini."],
+["Udinese",19,"Paolo Zanetti","3-5-1-1","Blocco medio-basso, transizioni",14,16.09,30,27.77,49,201,223,["Fisicità a centrocampo con Ekkelenkamp","Transizioni con Zaniolo","Vojvoda crea dalla fascia: 20 occasioni","89 recuperi alti","133 azioni da 10 o più passaggi","43 cross","Ekkelenkamp: 31 tiri dalla trequarti"],["Concede 27,8 xG","Solo 16,1 xG prodotti","Velocità di attacco 1,63 m/s, tra le più lente","7,4% di conversione","Il 90% dei gol subiti arriva da dentro l'area","Concede 89 tiri in porta, secondo dato peggiore","Solo 249 tocchi nell'area avversaria"],"Pressing alto e attacco tra centrali ed esterni."],
+["Parma",20,"Alberto Gilardino","3-5-2","Blocco basso, ripartenze",10,12.44,26,27.96,39,139,261,["Blocco basso ordinato","Il 25,4% dei recuperi alti finisce in tiro, secondo dato","Regia di Nicolussi Caviglia","Ripartenze in profondità con Elphege","Velocità di attacco 2,0 m/s","Compatta senza palla: poca distanza tra i reparti","Quando esce, Nicolussi Caviglia dà ordine al palleggio"],["12,4 xG, il dato più basso","274 tiri subiti, il dato più alto","Linea di pressione a 38,4 metri, la più bassa","59 recuperi alti, il dato più basso","39% di possesso","Solo 199 tocchi nell'area avversaria","80% di passaggi riusciti"],"Pressing alto e gol presto per costringerli ad aprirsi."]
+];
+// [nome, ruolo, club, anagrafica, min, tit, G, A, MV, tiri, tiriPorta, xG, occCreate, passTot, pass%, cross, intercetti, recuperi, qualità[5], difetti[5], livello, ruoloTop, top?]
+const P=[
+["Stankovic F.","P","Venezia","187 cm · 24 anni · Serbia · destro",1356,14,0,0,6.36,0,0,0,0,650,74,0,6,34,["54 parate su 80 tiri in porta (67,5%)","650 passaggi, il più coinvolto nel palleggio dei tre portieri","Titolare in tutte le 14 partite fino alla 14ª","1 rigore parato su 4","Sicuro nelle uscite alte","Voto medio FotMob 7,00, 2 volte migliore in campo","54 parate, il dato più alto dei tre"],["67,5% di parate, il dato più basso dei tre","26 gol subiti, 1,86 a partita","Solo 2 clean sheet","74% di passaggi riusciti","Posizionamento ancora da migliorare","Gioca dietro una difesa che concede 25,3 xG","10 sconfitte in 14 partite"],"Titolare di Serie A","Prospetto o terzo portiere"],
+["Skorupski","P","Bologna","187 cm · 35 anni · Polonia · destro",1167,12,0,0,6.29,0,0,0,0,353,68,0,4,18,["2 rigori parati su 4","3 clean sheet, il dato migliore dei tre","1,08 gol subiti a partita","Posizionamento e copertura della porta","Esperienza e personalità","Voto medio FotMob 7,03","Clean sheet in una partita su quattro"],["35 anni","68% di passaggi riusciti, il peggiore dei tre","69% di parate, nella media","Solo 42 tiri in porta affrontati: la difesa lo protegge molto","Margini di crescita esauriti","Solo 353 passaggi: poco coinvolto nella costruzione","18 recuperi, il dato più basso dei tre"],"Titolare di Serie A","Secondo portiere esperto"],
+["Muric","P","Sassuolo","198 cm · 28 anni · Kosovo · destro",1071,11,0,0,5.77,0,0,0,0,402,76,0,4,40,["70,8% di parate, il migliore dei tre","198 cm: domina le uscite alte","40 recuperi, il dato più alto tra i portieri","76% di passaggi riusciti","72 tiri in porta affrontati in 11 partite: lavora tanto e regge","Voto medio FotMob 7,03, 2 volte migliore in campo","51 parate in 11 partite"],["1,91 gol subiti a partita","1 solo clean sheet","Riflessi non rapidissimi sui tiri ravvicinati","Gioco coi piedi elementare","Gioca dietro la difesa che concede più xG del campionato (29,3)","Solo 402 passaggi in 11 partite","Rigori: 0 parati su 1"],"Sotto il livello richiesto","Non adatto"],
+["Buongiorno","D","Napoli","190 cm · 27 anni · Italia · sinistro",0,0,0,0,0,0,0,0,0,0,0,0,0,0,["Anticipo aggressivo","Accetta l'uno contro uno a tutto campo","Verticalizza in costruzione","Pericoloso sui calci d'angolo","Recupera bene in velocità","Mancino: dà un'uscita pulita sul lato sinistro","190 cm: forte nel gioco aereo"],["0 minuti in stagione per il problema al menisco","Fragilità fisica ricorrente","Rendimento altalenante prima dell'infortunio","Rientro previsto a gennaio, senza ritmo partita","Nessun dato stagionale per valutarlo","Nessun voto FotMob in stagione","Aveva già saltato molte partite prima di questo infortunio"],"Alto livello Serie A (se sano)","Rotazione, da rivalutare"],
+["Carlos Augusto","D","Inter","184 cm · 27 anni · Brasile/Italia · sinistro",932,9,2,2,6.29,21,4,2.79,13,610,91,14,35,52,["71,4% di duelli aerei vinti (40 su 56)","90,8% di passaggi riusciti, 84,6% nell'ultimo terzo","79 conduzioni progressive","2 gol con 2,0 xG: finalizzazione esatta","42 respinte: affidabile anche da difensore","Voto medio FotMob 7,47, il terzo più alto dei 25","2,0 xA: crea come un esterno offensivo"],["Infortunato al soleo","47,5% di duelli a terra vinti: soffre l'uno contro uno","4 ammonizioni","Solo 32 cross tentati","Non è un difensore puro","Solo 4 tiri in porta su 20","Solo 14 contrasti"],"Alto livello Serie A","Rotazione"],
+["Bartesaghi","D","Milan","193 cm · 20 anni · Italia · sinistro",403,5,0,0,6,2,0,0.33,6,179,80,5,14,12,["193 cm: fisico raro per un terzino","Stacco aereo","Calci piazzati","6 occasioni create in 403 minuti (1,3 ogni 90')","A 20 anni ha già 8 presenze nel Milan","0,7 xA in 403 minuti: 0,16 ogni 90'","14 intercetti in pochi minuti"],["Solo 403 minuti, sotto la soglia delle tabelle Opta","80% di passaggi riusciti","Troppo istintivo nell'uno contro uno","0 gol e 0 assist","Concorrenza di Diawara ed Estupinan","Voto medio FotMob 6,59, tra i più bassi dei 25","Nessun tiro in porta"],"Rotazione","Prospetto da sviluppare","top"],
+["Tiago Gabriel","D","Lecce","194 cm · 21 anni · Portogallo · destro",905,10,2,0,5.82,9,2,1.09,1,378,92,0,38,59,["76,2% di duelli aerei vinti (32 su 42), il dato migliore dei 25","63% di duelli a terra vinti","68 respinte, il dato più alto dei 25","91,2% di passaggi riusciti","2 gol con 1,56 xG sui calci piazzati","Voto medio FotMob 6,95","38 intercetti in 905 minuti"],["Solo 31 passaggi nell'ultimo terzo, con il 61%: costruzione minima","Irruente: rischia di uscire dalla linea","Non accompagna l'azione: 0 cross e poche conduzioni","Gioca in una difesa da 26,7 xG concessi","2 partite saltate per infortunio","0,1 xA: non crea occasioni","Solo 84 conduzioni"],"Titolare di Serie A","Prospetto"],
+["Comuzzo","D","Torino","185 cm · 21 anni · Italia · destro",1219,13,1,1,5.88,9,3,1.56,5,702,87,5,60,84,["35 contrasti, il dato più alto dei 25","64,4% di duelli a terra vinti","60 intercetti e 84 recuperi secondo la Lega","86,2% di passaggi riusciti su 652","Titolare fisso a 21 anni","9 tiri respinti con il corpo","42 respinte"],["55% di duelli aerei: per un centrale è poco","Solo 45 conduzioni progressive","Costruzione semplice: 104 passaggi nell'ultimo terzo","Non temporeggia nell'uno contro uno","0 conduzioni finite in un'occasione","Voto medio FotMob 6,94","0,3 xA"],"Titolare di Serie A","Prospetto","top"],
+["Gallo","D","Lecce","183 cm · 26 anni · Italia · sinistro",1164,13,0,1,5.77,3,1,0.04,17,465,67,24,50,59,["78,4% di duelli a terra vinti, il dato più alto dei 25","66,7% di duelli aerei vinti","29 contrasti e 42 respinte","38 cross, il volume più alto dei 25","6 conduzioni finite in un'occasione","2,3 xA, il terzo dato dei 25","Voto medio FotMob 6,94"],["67,1% di passaggi riusciti, il peggiore dei 25","50,3% di passaggi riusciti nell'ultimo terzo","0,04 xG: nessuna minaccia in area","28,9% di cross riusciti","0 passaggi filtranti","1 assist con 2,3 xA: cross spesso imprecisi","Poco coinvolto: 401 passaggi in gioco aperto"],"Titolare di Serie A","Non adatto"],
+["Vojvoda","D","Udinese","187 cm · 31 anni · Kosovo · usa entrambi i piedi",1170,13,0,1,5.61,10,2,0.53,20,726,81,6,51,60,["69% di duelli a terra vinti","20 occasioni create, il dato più alto tra i difensori","70 conduzioni progressive, 6 finite in un'occasione","Usa entrambi i piedi","37 cross","726 passaggi, il dato più alto dei 25","1,5 xA"],["Solo 4 cross riusciti su 37 (10,8%)","21,4% di duelli aerei vinti","67% di passaggi riusciti nell'ultimo terzo","0,41 xG","31 anni","Voto medio FotMob 6,84","Solo 3 duelli aerei vinti su 14"],"Rotazione in Serie A","Non adatto"],
+["Solet","D","Udinese","192 cm · 26 anni · Francia · destro",895,10,0,0,5.65,10,1,0.82,3,611,90,1,34,67,["89,8% di passaggi riusciti","87 conduzioni progressive, il dato più alto tra i difensori","58,8% di duelli aerei vinti","41 respinte","67 recuperi secondo la Lega","34 intercetti","64 duelli a terra, il 56% vinti"],["72,3% di passaggi riusciti nell'ultimo terzo","Troppo istintivo nei duelli","5 partite saltate per infortunio","Prestazione negativa contro il Frosinone","Gioca in una difesa da 27,8 xG concessi","Voto medio FotMob 6,66","1 tiro in porta su 6 e 0,31 xG"],"Titolare di Serie A","Rotazione o prospetto"],
+["De Bruyne","C","Napoli","181 cm · 35 anni · Belgio · destro",755,6,4,1,6.38,15,6,3.39,23,469,82,18,16,26,["0,28 xG per tiro: le occasioni migliori dei 25","4,18 xG in 700 minuti, 0,54 ogni 90'","23 occasioni create, 2,7 ogni 90'","231 passaggi nell'ultimo terzo e 9 filtranti, il dato più alto dei 25","78 conduzioni progressive","2,8 xA, il dato più alto dei 25","Voto medio FotMob 7,28, 2 volte migliore in campo"],["35 anni: 700 minuti e solo 6 partite da titolare","80,9% di passaggi riusciti, 71,9% nell'ultimo terzo: rischia molto","16,7% di duelli aerei e 44% a terra","Copertura limitata: 9 contrasti","1 rigore sbagliato su 2","1 solo assist con 2,8 xA: i compagni sprecano","Solo 26 recuperi"],"Top club per qualità","Rotazione di lusso","top"],
+["Frattesi","C","Lazio","178 cm · 27 anni · Italia · destro",1199,13,5,0,6.39,28,10,5.02,8,363,82,2,20,38,["4,48 xG, il totale più alto dei 25","5 gol con 4,48 xG: finalizzazione sostenibile","42 tocchi nell'area avversaria","Pressa con intensità: 21 contrasti e 42 palloni recuperati","7 passaggi filtranti","Voto medio FotMob 7,14","28 tiri, 10 in porta"],["79,6% di passaggi riusciti, 68,2% nell'ultimo terzo","42,6% di duelli a terra vinti su 115","0 assist e solo 3 conduzioni finite in un'occasione","Poco coinvolto nel palleggio: 348 passaggi","Non adatto alla regia","1,4 xA: crea poco per i compagni","Mai migliore in campo per FotMob"],"Alto livello Serie A","Rotazione come incursore","top"],
+["Taylor K.","C","Lazio","182 cm · 24 anni · Paesi Bassi · sinistro",1037,12,2,2,6.5,14,5,0.98,13,600,88,3,23,51,["246 passaggi nell'ultimo terzo, il dato più alto dei 25, con l'81,3%","87,7% di passaggi riusciti","51 palloni recuperati","6 passaggi filtranti","Media voto 6,5, la più alta dei 25","Voto medio FotMob 7,54, il più alto dei 25","1,8 xA"],["0,83 xG: per una mezzala segna poco","25% di duelli aerei e 48,6% a terra","Solo 3 conduzioni finite in un'occasione","2 cross riusciti su 11","2 partite saltate per infortunio","Solo 13 tiri","Solo 8 intercetti"],"Alto livello Serie A","Rotazione"],
+["Diouf","C","Inter","187 cm · 23 anni · Francia/Senegal · sinistro",860,9,0,6,6.32,13,7,0.7,20,402,90,7,13,30,["6 assist","86,6% di passaggi riusciti nell'ultimo terzo, il dato più alto dei 25","98 conduzioni progressive, 7 finite in un'occasione","54,5% di duelli a terra vinti","49 tocchi nell'area avversaria","Voto medio FotMob 7,53, il secondo dei 25","2,5 xA, il secondo dato dei 25"],["0 gol con 0,78 xG: 0,06 xG per tiro","33% di duelli aerei pur con 187 cm","Solo 3 intercetti","Tecnica nello stretto non elevata","Titolarità incerta","Solo 13 tiri in stagione","6 assist con 2,5 xA: rendimento difficile da ripetere"],"Rotazione","Non adatto come titolare"],
+["Ekkelenkamp","C","Udinese","188 cm · 26 anni · Paesi Bassi · destro",1368,15,3,1,6.03,34,13,3.08,14,474,85,2,34,58,["56% di duelli a terra vinti","21 contrasti e 58 palloni recuperati","31 tiri, 10 in porta","Sempre titolare","72 conduzioni progressive","Voto medio FotMob 7,13","84 duelli a terra, 47 vinti"],["2,15 xG con 31 tiri: 0,07 per tiro, calcia da lontano","0 conduzioni finite in un'occasione","2 cross riusciti su 14","Troppo morbido nel pressing","1 solo assist","1,0 xA","79,6% di passaggi riusciti nell'ultimo terzo"],"Titolare di Serie A","Non adatto"],
+["Zaniolo","C","Udinese","189 cm · 27 anni · Italia · sinistro",744,9,3,1,6.05,24,5,1.99,20,231,73,14,12,16,["20 occasioni create in 744 minuti","1,93 xG","102 conduzioni, 5 finite in un'occasione","Esplosivo nell'uno contro uno","In gol contro il Frosinone","2,0 xA","Voto medio FotMob 7,08"],["73% di passaggi riusciti, 66% nell'ultimo terzo","38,8% di duelli a terra e 30% aerei, pur con 189 cm","Solo 26 palloni recuperati","5 partite saltate per infortunio","3 ammonizioni","22 tiri ma solo 4 in porta","9,1% di conversione"],"Titolare di Serie A","Non adatto"],
+["Bernardeschi","C","Bologna","183 cm · 32 anni · Italia · sinistro",1003,11,3,0,6.27,35,13,2.88,17,388,86,15,19,25,["35 tiri, 12 in porta","3,59 xG","Rigori: 2 su 2","66,7% di duelli aerei vinti","2.472 metri in conduzione, la seconda distanza più lunga dei 25","Voto medio FotMob 7,21","1,7 xA"],["0,10 xG per tiro: calcia da posizioni difficili","0 assist","45,6% di duelli a terra vinti","32 anni","Parte dalla panchina","0 assist con 1,7 xA","8,6% di conversione"],"Rotazione","Non adatto"],
+["Bernabè","C","Parma","170 cm · 25 anni · Spagna · sinistro",457,4,0,0,5.62,5,3,0.83,9,270,84,9,13,16,["Grande tecnica","Visione da regista avanzato","9 occasioni create in 457 minuti (1,8 ogni 90')","84% di passaggi riusciti","Tiro da fuori","1,0 xA in 457 minuti: 0,20 ogni 90'","3 tiri in porta su 5"],["Solo 457 minuti, sotto la soglia delle tabelle Opta","Problemi fisici ricorrenti","Fase difensiva solo di posizione","170 cm","0 gol e 0 assist","Voto medio FotMob 6,70","Solo 16 recuperi"],"Titolare di Serie A se sano","Non adatto"],
+["Hojlund","A","Napoli","191 cm · 23 anni · Danimarca · sinistro",996,12,3,0,6,26,10,4.26,9,162,71,2,4,13,["3,96 xG, 0,37 ogni 90'","31 tiri, 11 in porta","44 tocchi nell'area avversaria","45 duelli aerei, il 48,9% vinti","Attacca la profondità","1,2 xA: partecipa alla manovra","22 duelli aerei vinti"],["3 gol con 3,96 xG","9,7% di conversione","72,2% di passaggi riusciti","35,7% di duelli a terra: perde molti palloni spalle alla porta","0 assist e 0 contrasti","Voto medio FotMob 6,87","Solo 13 recuperi"],"Titolare di Serie A","Rotazione o prospetto","top"],
+["Pellegrino M.","A","Fiorentina","192 cm · 25 anni · Argentina/Spagna · piede da verificare",1117,12,6,0,5.89,28,12,4.24,19,187,70,1,9,9,["6 gol, il dato più alto dei 25","13 tiri in porta su 29","65 duelli aerei, il 52% vinti","19 occasioni create","20,7% di conversione","2 volte migliore in campo per FotMob","34 duelli aerei vinti, il dato più alto tra gli attaccanti dei 25"],["6 gol con 3,53 xG: 2,5 sopra le attese, difficile da ripetere","0,12 xG per tiro","69,3% di passaggi riusciti","38,7% di duelli a terra vinti","Solo 9 recuperi","Voto medio FotMob 6,89","0,8 xA: partecipa poco alla manovra"],"Titolare di Serie A","Non adatto"],
+["Esposito Se.","A","Sassuolo","186 cm · 24 anni · Italia · destro",614,8,2,2,6.17,8,3,0.91,13,287,76,3,18,18,["13 occasioni create in 614 minuti","2 gol e 2 assist","2 gol con 0,91 xG","Si smarca tra le linee","Tiro da fuori","1,5 xA in 574 minuti: 0,24 ogni 90'","18 recuperi"],["Solo 8 tiri","79,5% di passaggi riusciti","25% di duelli aerei e 43,9% a terra","Ruolo nuovo da falso 9","Pochi minuti: 574 fino alla 14ª","Voto medio FotMob 6,85","Mai migliore in campo per FotMob"],"Titolare di Serie A","Non adatto"],
+["Laurientè","A","Sassuolo","177 cm · 28 anni · Francia · destro",1219,13,2,1,6.07,46,11,2.4,16,460,83,4,13,31,["128 conduzioni progressive, il dato più alto dei 25","1.491 metri in conduzione progressiva","21 conduzioni finite con un tiro","45 tiri, il volume più alto dei 25","40 palloni recuperati","2,1 xA, il quarto dato dei 25","8 conduzioni finite in un'occasione"],["0,07 xG per tiro: calcia da posizioni povere","2 gol con 3,26 xG","4,4% di conversione","1 cross riuscito su 26","45% di duelli a terra vinti","Voto medio FotMob 6,99","1 assist con 2,1 xA"],"Titolare di Serie A","Non adatto"],
+["Diao","A","Como","185 cm · 21 anni · Spagna/Senegal · destro",488,5,2,1,6.21,12,4,1.43,18,191,90,7,6,10,["12 conduzioni finite in un'occasione in 459 minuti, il dato più alto dei 25","14,9 metri di media per conduzione progressiva, la più lunga dei 25","18 occasioni create, 3,3 ogni 90'","84% di passaggi riusciti nell'ultimo terzo","2 gol con 0,88 xG","Voto medio FotMob 7,39, il quarto dei 25","49 tocchi nell'area avversaria in 488 minuti"],["0,06 xG per tiro","Solo 459 minuti","6 partite saltate per infortunio","43,5% di duelli a terra vinti","Minutaggio gestito con il turnover","1,0 xA","Solo 7 contrasti"],"Rotazione","Prospetto ad alto potenziale","top"],
+["Gnonto","A","Fiorentina","170 cm · 23 anni · Italia · destro",373,2,0,0,5.56,9,3,0.51,6,151,92,3,5,14,["92% di passaggi riusciti","Progressione palla al piede","Opportunismo in area","Primo pressing","Utile a partita in corso","0,4 xA in 373 minuti","14 recuperi in pochi minuti"],["373 minuti, sotto la soglia delle tabelle Opta","0 gol e 0 assist","0,51 xG","170 cm","Uno contro uno non eccelso","Voto medio FotMob 6,36, il più basso dei 25","Solo 9 tiri, 3 in porta"],"Rotazione","Non adatto"]
+];
+const $=s=>document.querySelector(s),fmt=n=>String(Math.round(n*100)/100).replace('.',',');
+const p90=(p,v)=>p[4]?v*90/p[4]:0;
+const li=a=>a.map(x=>`<li>${x}</li>`).join('');
+
+// impatto [nome, club, avversario, quando, stato, duello, dove incide, limiti, impatto]
+const GI=[
+['Stankovic F.','Venezia','Cagliari (fuori)','Sab 15:00, in corso','Titolare','Contro Nzola e Maldini','Il Cagliari tira poco (141 tiri, 15,7 xG) ed è senza Mendy: poche conclusioni pulite. Le uscite alte servono contro i cross.','Il Venezia ha 0 punti in trasferta e concede 27 xG; posizionamento ancora da migliorare.','MEDIO'],
+['Skorupski','Bologna','Como (fuori)','Sab 20:45','Titolare','Contro Douvikas (7 gol)','Il Como tiene palla (62%) e conclude molto (240 tiri) ma spesso da posizioni difficili: posizionamento e copertura della porta sono le sue armi.','Il pressing del Como può mettere in difficoltà il suo gioco coi piedi (68% di passaggi riusciti).','MEDIO'],
+['Muric','Sassuolo','Lecce (fuori)','Sab 18:00','Titolare','Contro Geubbels e le ali N\'Dri e Monteiro','Il Lecce segna poco (14 gol, 18,3 xG) e in casa ha 3 punti: partita in cui può limitare i danni. Utile sulle palle alte.','Il Sassuolo concede 30,1 xG, il dato peggiore dopo il Frosinone; riflessi non rapidissimi.','BASSO'],
+['Solet','Udinese','Frosinone (casa)','Giocata: 2-3','Ha giocato','Contro Raimondo','—','Prestazione negativa (voto 4 della redazione Fantacalcio.it). Il Frosinone ha il volume di tiri più alto del campionato e l\'Udinese ha preso il gol decisivo nel recupero.','BASSO'],
+['Vojvoda','Udinese','Frosinone (casa)','Giocata: 2-3','Ha giocato','Contro i terzini alti del Frosinone','Ha fatto l\'assist: ha sfruttato lo spazio lasciato dalla spinta dei terzini del Frosinone, come previsto dal suo profilo (20 occasioni create).','La sua squadra ha comunque perso: la sua fascia non ha retto in fase difensiva.','ALTO'],
+['Ekkelenkamp','Udinese','Frosinone (casa)','Giocata: 2-3','Ha giocato','Contro Calò e Masini','Prestazione sufficiente (6,5), presenza costante a centrocampo.','Nessuna incidenza nelle due aree.','MEDIO'],
+['Zaniolo','Udinese','Frosinone (casa)','Giocata: 2-3','Ha giocato, sostituito','Contro la mediana del Frosinone','Gol: la sua progressione ha trovato spazio contro una squadra che concede 32,4 xG.','Ammonito e sostituito: confermati i difetti di disciplina e tenuta.','ALTO'],
+['Carlos Augusto','Inter','Torino','Dom 15:00','Infortunato (soleo)','—','—','Indisponibile fino alla seconda metà di dicembre.','FUORI'],
+['Buongiorno','Napoli','Milan','Dom 20:45','Infortunato (menisco)','—','—','Indisponibile fino a gennaio.','FUORI'],
+['Bartesaghi','Milan','Napoli (fuori)','Dom 20:45','Ballottaggio con Diawara','Contro Politano','Fisico e stacco aereo sui calci piazzati, dove il Milan può colpire un Napoli che concede poco su azione.','Pochi minuti (403) e un uno contro uno troppo istintivo contro un esterno tecnico come Politano.','BASSO'],
+['Tiago Gabriel','Lecce','Sassuolo (casa)','Sab 18:00','Probabile titolare (55% per Fantacalcio.it, titolare per Sky)','Contro Esposito Se.','Sui calci piazzati: il Sassuolo concede 30,1 xG e 242 tiri, e Tiago ha già 2 gol con 1,09 xG.','Esposito Se. si muove tra le linee e Tiago è irruente: rischia di essere portato fuori posizione.','MEDIO'],
+['Gallo','Lecce','Sassuolo (casa)','Sab 18:00','Titolare','Contro Berardi','24 cross, il dato più alto dei 25, contro una difesa che concede molto.','Berardi rientra sul sinistro e lo costringe a difendere; solo 67% di passaggi riusciti.','MEDIO'],
+['Comuzzo','Torino','Inter (fuori)','Dom 15:00','Titolare','Contro Lautaro e Esposito F.P.','L\'Inter tocca 508 palloni in area avversaria: per un difensore d\'anticipo (60 intercetti) ci saranno moltissime palle da leggere.','Contro il miglior attacco per xG (40,7) non temporeggiare è un rischio: falli e rigori.','MEDIO'],
+['De Bruyne','Napoli','Milan (casa)','Dom 20:45','Probabile titolare','Contro Modric e Musah','Senza Rabiot il centrocampo del Milan ha meno corsa: tra le linee può trovare spazio per l\'ultimo passaggio (2,7 occasioni ogni 90\') e calciare i piazzati.','Il Milan concede solo 18 xG. Minutaggio limitato: è partito titolare solo 6 volte.','ALTO'],
+['Hojlund','Napoli','Milan (casa)','Dom 20:45','Titolare','Contro De Winter (e Gila, se recupera)','Attacca la profondità alle spalle della linea a 3; 4,26 xG dicono che i movimenti sono buoni.','Il Milan subisce 14 gol; Hojlund segna meno di quanto produce.','MEDIO'],
+['Taylor K.','Lazio','Roma (casa)','Dom 12:30','Probabile titolare','Contro Konè M., marcatura a uomo','Se si libera dalla marcatura, la sua qualità al limite dell\'area può creare superiorità; 600 passaggi all\'88% per dare continuità al possesso.','Rientra dall\'infortunio e la Roma lo marcherà stretto; poca attenzione in fase difensiva contro Soulé.','MEDIO'],
+['Frattesi','Lazio','Roma (casa)','Dom 12:30','Titolare','Contro Cristante','Gli inserimenti senza palla sono l\'arma ideale contro le marcature a uomo: chi lo segue deve entrare in area con lui. Ha 4,5 xG Opta, il dato più alto dei 25.','La Roma ha la miglior difesa (12 gol subiti); derby teso.','ALTO'],
+['Bernardeschi','Bologna','Como (fuori)','Sab 20:45','In panchina','Da subentrato','A partita in corso tiri da fuori (35 tiri in stagione) e rigori (2 su 2).','Pochi minuti previsti; il Como concede solo 19,3 xG.','BASSO'],
+['Diouf','Inter','Torino (casa)','Dom 15:00','Titolare per Sky, in panchina per Fantacalcio.it','Contro l\'esterno sinistro granata','Il Torino spinge poco sulle fasce (34 cross): Diouf può alzarsi molto, e ha 49 tocchi in area e 6 assist.','Titolarità incerta e solo 0,7 xG: incide da rifinitore, non da finalizzatore.','MEDIO'],
+['Bernabè','Parma','Fiorentina (casa)','Dom 18:00','Ballottaggio con Ordóñez','Contro Oulai e Ndour','Visione e tecnica possono servire a un Parma che fatica a costruire (39% di possesso).','Solo 457 minuti, fisico leggero contro un centrocampo atletico.','BASSO'],
+['Pellegrino M.','Fiorentina','Parma (fuori)','Dom 18:00','Titolare','Contro Troilo e Diego Carlos','Il Parma subisce 261 tiri e concede 28,1 xG: con il blocco basso l\'area è affollata e i suoi 192 cm pesano sui cross.','6 gol con 4,24 xG: sta segnando sopra le attese. 70% di passaggi riusciti.','ALTO'],
+['Gnonto','Fiorentina','Parma (fuori)','Dom 18:00','In panchina','Da subentrato','Rapidità contro una difesa stanca nel finale.','373 minuti in stagione e nessun gol.','BASSO'],
+['Esposito Se.','Sassuolo','Lecce (fuori)','Sab 18:00','Titolare (Bowie squalificato)','Contro Siebert e Tiago Gabriel','Si smarca tra le linee e porta fuori i centrali aggressivi del Lecce, che concede 26,3 xG.','Solo 8 tiri in stagione: crea più di quanto conclude.','MEDIO'],
+['Laurientè','Sassuolo','Lecce (fuori)','Sab 18:00','Titolare','Contro Veiga (5 ammonizioni)','Nell\'uno contro uno può caricare di ammonizioni Veiga e trovare spazio contro una difesa che concede 26,3 xG.','46 tiri ma solo 2,4 xG: deve scegliere posizioni migliori per calciare.','MEDIO'],
+['Diao','Como','Bologna (casa)','Sab 20:45','Probabile titolare (60% per Fantacalcio.it, titolare per Sky)','Contro Zortea','Gli esterni di Palladino sono alti: Diao attacca lo spazio alle loro spalle e crea 3,3 occasioni ogni 90\', il dato più alto dei 25.','Gestione dei minuti dopo la Champions; il Bologna subisce solo 15 gol.','MEDIO']
+];
+// partite [titolo, quando, giocatori seguiti, squadra A, squadra B, dove si decide, scenario]
+const GM=[
+['Udinese 2-3 Frosinone','Venerdì 11/12, giocata','Solet, Vojvoda, Ekkelenkamp, Zaniolo',
+ ['Udinese (Zanetti, 3-5-1-1)','Blocco medio-basso, esterni a tutta fascia, Zaniolo libero tra le linee. Possesso al 49%, ma la peggior difesa del campionato con 28,8 xG concessi.'],
+ ['Frosinone (Alvini, 4-2-3-1)','Pressing alto e verticalità: 286 tiri e 111 in porta, i dati più alti. Concede però 32,4 xG, il peggior dato.'],
+ 'Transizioni e superiorità sulle fasce.','Com\'era prevedibile, partita aperta: 5 gol. L\'ha decisa Monterisi nel recupero [U, Lega Serie A].'],
+['Cagliari-Venezia','Sabato 15:00, in corso','Stankovic F.',
+ ['Venezia (Nicola, 3-5-2)','Squadra compatta che produce più di quanto segna: 22,4 xG ma 10 gol. In trasferta 0 punti.'],
+ ['Cagliari (Pisacane, 4-4-2)','Corto e di ripartenza: 40% di possesso, 141 tiri. Senza Mendy e Deiola, con Kofler in dubbio.'],
+ 'Palle inattive e seconde palle a centrocampo.','Partita bloccata con poche occasioni pulite. Il Venezia è la squadra che deve "riscuotere" i suoi xG.'],
+['Lecce-Sassuolo','Sabato 18:00','Tiago Gabriel, Gallo, Muric, Esposito Se., Laurientè',
+ ['Lecce (Di Francesco, 4-3-3)','Ali larghe e linea alta, ma solo 40% di possesso e 77,5% di passaggi riusciti. In casa 3 punti, il peggior dato.'],
+ ['Sassuolo (D\'Aversa, 4-3-3)','Tridente tecnico con Berardi, Esposito Se. e Laurientè, regia di Matic. Concede 30,1 xG e 242 tiri; senza Bowie.'],
+ 'Fasce (Laurientè contro Veiga, Berardi contro Gallo) e calci piazzati.','Due difese tra le più permeabili: partita aperta. Il Sassuolo ha più qualità davanti, il Lecce più pericolosità sui piazzati.'],
+['Como-Bologna','Sabato 20:45','Diao, Skorupski, Bernardeschi',
+ ['Bologna (Palladino, 3-4-2-1)','Difesa a 3, esterni alti, poca finalizzazione: 18 gol con 23,5 xG. In trasferta 13 punti.'],
+ ['Como (Fàbregas, 4-2-3-1)','Possesso più alto del campionato (62%) e 91% di passaggi riusciti; concede 19,3 xG.'],
+ 'Profondità alle spalle degli esterni del Bologna e pressing sulla costruzione del Como.','Il Como gestirà la palla e il Bologna proverà a ripartire. Partita da pochi gol, decisa dalla qualità delle occasioni.'],
+['Lazio-Roma','Domenica 12:30','Frattesi, Taylor K.',
+ ['Lazio (Gattuso, 4-3-3)','Pressing intenso e mezzali che si inseriscono. Concreta: 32 gol con soli 21,5 xG e 194 tiri.'],
+ ['Roma (Gasperini, 3-4-2-1)','Marcature a uomo su tutto il campo, 36,8 xG, Malen a 13 gol. In difesa mancano Mancini, Wesley e Rensch.'],
+ 'Duelli individuali a centrocampo: chi vince l\'uno contro uno libera la propria mezzala o il proprio trequartista.','Derby tattico tra le due migliori difese. Gli inserimenti di Frattesi sono la chiave per scardinare le marcature a uomo.'],
+['Inter-Torino','Domenica 15:00','Comuzzo, Diouf (Carlos Augusto infortunato)',
+ ['Inter (Chivu, 3-5-2)','Quinti molto alti e due punte: 40,7 xG e 508 tocchi in area. Senza Calhanoglu, Bastoni e Zielinski.'],
+ ['Torino (Abate, 3-5-2)','Difesa a 3, regia di Mandragora, solo 149 tiri. Concede 20,7 xG.'],
+ 'Sulle fasce: i quinti dell\'Inter contro esterni granata poco offensivi.','Dominio territoriale dell\'Inter, Torino in blocco basso. Comuzzo sarà molto sollecitato.'],
+['Parma-Fiorentina','Domenica 18:00','Pellegrino M., Gnonto, Bernabè',
+ ['Fiorentina (Vanoli, 4-3-3)','Ampiezza e punta di riferimento: 233 tiri e 23,1 xG. Subisce più del dovuto: 30 gol con 22,3 xG concessi.'],
+ ['Parma (Gilardino, 3-5-2)','Blocco basso, 39% di possesso, 14,2 xG e 139 tiri: i dati più bassi. Subisce 261 tiri.'],
+ 'Gioco aereo in area del Parma e transizioni del Parma con Elphege.','La Fiorentina farà la partita. Pellegrino è il terminale naturale contro una difesa schiacciata.'],
+['Napoli-Milan','Domenica 20:45','De Bruyne, Hojlund, Bartesaghi (Buongiorno infortunato)',
+ ['Napoli (Allegri, 4-3-3)','Equilibrio e difesa solida (16,3 xG concessi), ma finalizzazione scarsa: 19 gol con 26,4 xG.'],
+ ['Milan (Amorim, 3-4-2-1)','Difesa a 3 molto solida (18 xG concessi) e concretezza: 30 gol con 22,6 xG. Molti assenti, tra cui Rabiot.'],
+ 'Centrocampo: De Bruyne contro Modric e Musah; profondità di Hojlund contro la linea a 3.','Partita tattica con poche occasioni. Decide chi sfrutta l\'unica palla pulita o un calcio piazzato.']
+];
+
+
+// squadre
+// partita della giornata dentro la scheda: m[3] e m[4] sono le due squadre, nome prima della parentesi
+const tn=x=>x[0].split(' (')[0];
+const mt=t=>{const m=GM.find(m=>tn(m[3])===t[0]||tn(m[4])===t[0]);if(!m)return'<p class="meta" style="margin-top:12px">Giornata 15: nessuno dei nostri 25 giocatori in campo.</p>';const[me,op]=tn(m[3])===t[0]?[m[3],m[4]]:[m[4],m[3]];return `<div class="match" style="margin:14px 0 0"><h4>Giornata 15: ${m[0]}</h4><p class="meta">${m[1]} · Seguiamo: ${m[2]}</p><div class="two"><div><h4>${me[0]}</h4>${me[1]}</div><div><h4>Avversario: ${op[0]}</h4>${op[1]}</div></div><p><b>Dove si decide:</b> ${m[5]}</p><p><b>Scenario:</b> ${m[6]}</p></div>`};
+// schede comprimibili: ricorda quelle aperte quando filtri o riordini
+const op=id=>new Set([...document.querySelectorAll(id+' details[open]')].map(d=>d.dataset.k));
+document.addEventListener('click',e=>{const b=e.target.closest('[data-all]');if(b)document.querySelectorAll('#'+b.dataset.all+' details.fold').forEach(d=>d.open=b.dataset.v==='1')});
+function rT(){const q=$('#tq').value.toLowerCase(),s=$('#ts').value;let L=T.filter(t=>(t[0]+t[2]).toLowerCase().includes(q));
+ const k={pos:t=>t[1],xg:t=>-t[6],xga:t=>t[8],diff:t=>-(t[5]-t[6]),poss:t=>-t[9]}[s];L=[...L].sort((a,b)=>k(a)-k(b));
+ const o=op('#tlist');$('#tlist').innerHTML=L.map(t=>`<details class="card fold" data-k="${t[0]}"${o.has(t[0])||L.length===1?' open':''}><summary><h3>${t[0]} <span class="lv">${t[1]}° posto</span></h3><span class="meta">${t[2]} · ${t[3]} · ${t[4]}</span></summary>
+ <div class="nums"><div><b>${t[5]}</b>gol</div><div><b>${fmt(t[6])}</b>xG</div><div><b>${t[7]}</b>gol subiti</div><div><b>${fmt(t[8])}</b>xG concessi</div><div><b>${t[9]}%</b>possesso</div><div><b>${t[10]}</b>tiri</div><div><b>${t[11]}</b>tiri subiti</div><div><b class="${t[5]-t[6]>=0?'':'neg'}">${t[5]-t[6]>=0?'+':'−'}${fmt(Math.abs(t[5]-t[6]))}</b>gol − xG</div></div>
+ <div class="qd"><div><h4>Pregi del gioco</h4><ol>${li(t[12])}</ol></div><div><h4 class="neg">Difetti del gioco</h4><ol>${li(t[13])}</ol></div></div>
+ <div class="verdict"><b>Piano partita:</b> ${t[14]}</div>${mt(t)}</details>`).join('')}
+$('#tq').addEventListener('input',rT);$('#ts').addEventListener('change',rT);rT();
+
+// Opta Analyst (fino alla 14ª): [xG, tiri, in porta, conduzioni progressive, conduzioni finite in occasione, contrasti, % duelli aerei vinti, % duelli a terra vinti]
+const O={'Frattesi':[4.48,28,10,57,3,21,44.4,42.6],'De Bruyne':[4.18,15,6,78,6,9,16.7,44.2],'Hojlund':[3.96,31,11,null,null,0,48.9,35.7],'Bernardeschi':[3.59,35,12,71,5,8,66.7,45.6],'Pellegrino M.':[3.53,29,13,null,null,5,52.3,38.7],'Laurientè':[3.26,45,11,128,8,11,50,45.1],'Ekkelenkamp':[2.15,31,10,72,0,21,52.6,56],'Carlos Augusto':[2,20,4,79,4,14,71.4,47.5],'Zaniolo':[1.93,22,4,52,5,10,30,38.8],'Comuzzo':[1.6,10,3,45,0,35,55,64.4],'Tiago Gabriel':[1.56,10,2,null,null,18,76.2,63],'Esposito Se.':[0.91,8,3,null,null,12,25,43.9],'Diao':[0.88,14,4,66,12,7,42.9,43.5],'Taylor K.':[0.83,13,4,64,3,15,25,48.6],'Diouf':[0.78,13,7,98,7,15,33.3,54.5],'Vojvoda':[0.41,10,2,70,6,21,21.4,69],'Solet':[0.31,6,1,87,3,13,58.8,56.3],'Gallo':[null,null,null,64,6,29,66.7,78.4]};
+// FBref: [% parate, clean sheet, rigori parati/affrontati]
+const FB={'Muric':[70.8,1,'0/1'],'Skorupski':[69,3,'2/4'],'Stankovic F.':[67.5,2,'1/4']};
+const v=x=>x==null?'—':fmt(x);
+const ext=p=>FB[p[0]]?`<p class="meta"><b>FBref:</b> ${fmt(FB[p[0]][0])}% di parate · ${FB[p[0]][1]} clean sheet · rigori parati ${FB[p[0]][2]}</p>`:O[p[0]]?`<p class="meta"><b>Opta:</b> ${v(O[p[0]][0])} xG · ${v(O[p[0]][1])} tiri (${v(O[p[0]][2])} in porta) · ${v(O[p[0]][3])} conduzioni progressive, ${v(O[p[0]][4])} finite in occasione · ${O[p[0]][5]} contrasti · duelli vinti: ${v(O[p[0]][6])}% aerei, ${v(O[p[0]][7])}% a terra</p>`:`<p class="meta">Opta: sotto i 450 minuti, non nella tabella.</p>`;
+// impatto della giornata dentro la scheda giocatore
+const imp=p=>{const g=GI.find(x=>x[0]===p[0]);if(!g)return'';return `<div class="match" style="margin:12px 0 0"><h4>Giornata 15: ${g[1]} contro ${g[2]} <span class="imp ${g[8]}">${g[8]==='FUORI'?'Indisponibile':'Impatto '+g[8].toLowerCase()}</span></h4><p class="meta">${g[3]} · ${g[4]}</p>${g[8]==='FUORI'?`<p>${g[7]}</p>`:`<p><b>Duello:</b> ${g[5]}</p><p><b>Dove incide:</b> ${g[6]}</p><p><b>Cosa lo limita:</b> ${g[7]}</p>`}</div>`};
+// FotMob: [id/slug, voto medio, xA]
+const FM={"Taylor K.":["970565/kenneth-taylor",7.54,1.8],"Diouf":["1254297/andy-diouf",7.53,2.5],"Carlos Augusto":["940829/carlos-augusto",7.47,2],"Diao":["1434889/assane-diao",7.39,1],"De Bruyne":["169200/kevin-de-bruyne",7.28,2.8],"Bernardeschi":["414245/federico-bernardeschi",7.21,1.7],"Frattesi":["815431/davide-frattesi",7.14,1.4],"Ekkelenkamp":["934156/jurgen-ekkelenkamp",7.13,1],"Zaniolo":["818893/nicolo-zaniolo",7.08,2],"Skorupski":["178732/ukasz-skorupski",7.03,0],"Muric":["760752/arijanet-muric",7.03,0],"Stankovic F.":["1130600/filip-stankovic",7,0],"Laurientè":["935769/armand-lauriente",6.99,2.1],"Tiago Gabriel":["1574492/tiago-gabriel",6.95,0.1],"Gallo":["879065/antonino-gallo",6.94,2.3],"Comuzzo":["1529222/pietro-comuzzo",6.94,0.3],"Pellegrino M.":["1224237/mateo-pellegrino",6.89,0.8],"Hojlund":["1199272/rasmus-hojlund",6.87,1.2],"Esposito Se.":["1030212/sebastiano-esposito",6.85,1.5],"Vojvoda":["560945/mergim-vojvoda",6.84,1.5],"Bernabè":["951714/adrian-bernabe",6.7,1],"Solet":["866708/oumar-solet",6.66,0.2],"Bartesaghi":["1385856/davide-bartesaghi",6.59,0.7],"Gnonto":["1107286/wilfried-gnonto",6.36,0.4]};
+const fm=p=>{const q=encodeURIComponent(p[0].replace(/ [A-Z][a-z]?\.$/,'')+' '+p[2]+' highlights 2026');const f=FM[p[0]];return `<p class="meta links">${f?`<b>FotMob:</b> voto medio ${fmt(f[1])} · ${fmt(f[2])} xA · <a href="https://www.fotmob.com/it/players/${f[0]}" target="_blank" rel="noopener">heatmap e mappa dei tiri</a> · `:''}<a href="https://www.youtube.com/results?search_query=${q}" target="_blank" rel="noopener">highlights video</a></p>`};
+// giocatori
+const R={P:'Portiere',D:'Difensore',C:'Centrocampista',A:'Attaccante'};
+const SK={min:p=>p[4],xg:p=>p90(p,p[11]),t:p=>p90(p,p[9]),oc:p=>p90(p,p[12]),rec:p=>p90(p,p[17]),pp:p=>p[14]};
+function rP(){const r=$('#pr').value,s=$('#ps').value,q=$('#pq').value.toLowerCase();let L=P.filter(p=>(!r||p[1]===r)&&(p[0]+p[2]).toLowerCase().includes(q));if(s)L=[...L].sort((a,b)=>SK[s](b)-SK[s](a));
+ const o=op('#plist');$('#plist').innerHTML=L.map(p=>`<details class="card fold" data-k="${p[0]}"${o.has(p[0])||L.length===1?' open':''}><summary><h3>${p[0]} <span class="lv${p[22]?' top':''}">${p[20]}</span></h3><span class="meta">${R[p[1]]} · ${p[2]} · ${p[3]}</span></summary>
+ <div class="nums"><div><b>${p[4]}</b>minuti</div><div><b>${p[6]}/${p[7]}</b>gol/assist</div><div><b>${p[8]?fmt(p[8]):'—'}</b>media voto</div><div><b>${p[14]?p[14]+'%':'—'}</b>passaggi riusciti</div>
+ ${p[1]==='P'?`<div><b>${p[13]}</b>passaggi</div><div><b>${p[17]}</b>recuperi</div><div><b>${p[16]}</b>intercetti</div><div><b>${p[5]}</b>da titolare</div>`:`<div><b>${fmt(p[11])}</b>xG</div><div><b>${p[9]}</b>tiri (${p[10]} in porta)</div><div><b>${p[12]}</b>occasioni create</div><div><b>${p[16]}/${p[17]}</b>intercetti/recuperi</div>`}</div>${ext(p)}${fm(p)}
+ <div class="qd"><div><h4>Qualità</h4><ol>${li(p[18])}</ol></div><div><h4 class="neg">Difetti</h4><ol>${li(p[19])}</ol></div></div>
+ <div class="verdict"><b>In un top club:</b> ${p[21]}</div>${imp(p)}</details>`).join('')}
+['#pr','#ps'].forEach(s=>$(s).addEventListener('change',rP));$('#pq').addEventListener('input',rP);rP();
+
+// formazioni: modulo a scelta, schieramento e punteggio calcolati dai dati
+// punteggio giocatore 0-100 = pesi del profilo × [impatto previsto, voto FotMob, certezza del posto, pericolosità offensiva]
+const MODS={'3-4-3':[3,4,3],'3-5-2':[3,5,2],'4-3-3':[4,3,3],'4-4-2':[4,4,2],'4-5-1':[4,5,1],'5-3-2':[5,3,2],'5-4-1':[5,4,1]};
+const PROF={principale:{n:'Principale',d:'Equilibrio tra impatto previsto, forma e posto sicuro.',w:[.4,.25,.25,.1],m:'3-4-3'},offensiva:{n:'Offensiva',d:'Premia chi crea e tira di più: xG e xA ogni 90 minuti.',w:[.3,.15,.15,.4],m:'4-3-3'},conservativo:{n:'Conservativo',d:'Premia chi ha il posto sicuro e un rendimento costante.',w:[.3,.2,.5,0],m:'4-4-2'}};
+const IMPV={ALTO:1,MEDIO:.65,BASSO:.35};
+const cert=st=>/Ballottaggio|per Sky|\(\d+%/.test(st)?.6:/panchina/i.test(st)?.3:1;
+const POOL=P.map(p=>{const g=GI.find(x=>x[0]===p[0]),fm=FM[p[0]],o=O[p[0]];const off=p[1]==='P'||!p[4]?0:((o&&o[0]!=null?o[0]:p[11])+(fm?fm[2]:0))*90/p[4];
+ return{p,g,ok:g&&g[8]!=='FUORI'&&!/^Ha giocato/.test(g[4]),I:g?IMPV[g[8]]||0:0,R:fm?Math.max(0,Math.min(1,(fm[1]-6.3)/1.3)):.3,C:g?cert(g[4]):0,off}});
+{const mx=Math.max(...POOL.map(x=>x.off));POOL.forEach(x=>x.O=mx?x.off/mx:0);}
+const sc=(x,w)=>Math.round(100*(w[0]*x.I+w[1]*x.R+w[2]*x.C+w[3]*x.O));
+const avail=r=>POOL.filter(x=>x.ok&&x.p[1]===r);
+const valid=m=>{const[d,c,a]=MODS[m];return avail('D').length>=d&&avail('C').length>=c&&avail('A').length>=a&&avail('P').length>=1};
+function build(k,m){const w=PROF[k].w,[d,c,a]=MODS[m];const pick=(r,n)=>avail(r).map(x=>({...x,s:sc(x,w)})).sort((x,y)=>y.s-x.s).slice(0,n);
+ const rows=[pick('A',a),pick('C',c),pick('D',d),pick('P',1)],xi=rows.flat();const ids=new Set(xi.map(x=>x.p[0]));
+ const bench=POOL.filter(x=>x.ok&&!ids.has(x.p[0])).map(x=>({...x,s:sc(x,w)})).sort((x,y)=>'PDCA'.indexOf(x.p[1])-'PDCA'.indexOf(y.p[1])||y.s-x.s);
+ return{rows,xi,bench,score:Math.round(xi.reduce((s,x)=>s+x.s,0)/xi.length),rel:Math.round(100*xi.reduce((s,x)=>s+x.C,0)/xi.length)}}
+const bestMod=k=>Object.keys(MODS).filter(valid).sort((a,b)=>build(k,b).score-build(k,a).score)[0];
+const OUT=POOL.filter(x=>!x.ok).map(x=>x.p[0]+(x.g&&/^Ha giocato/.test(x.g[4])?' (già giocato)':' (infortunato)')).join(', ');
+const CH={};Object.keys(PROF).forEach(k=>CH[k]=PROF[k].m);
+const pitch=b=>`<div class="pitch" role="img" aria-label="Schieramento">${b.rows.map(r=>`<div class="row">${r.map(x=>`<span class="${x.C<1?'w':''}" title="${x.p[0]}: punteggio ${x.s}">${x.p[0]}<em>${x.s}</em></span>`).join('')}</div>`).join('')}</div>`;
+function rF(){$('#gF').innerHTML=`<p class="note">Scegli il modulo di ogni formazione: lo schieramento e il punteggio si ricalcolano dai dati. Il punteggio (0-100) è la media degli 11 titolari. Ogni giocatore vale da 0 a 100 in base a impatto previsto contro l'avversario, voto medio FotMob, certezza del posto e pericolosità offensiva (xG + xA ogni 90'); i pesi cambiano col profilo. Bordo tratteggiato = titolare incerto. 5-3-2 e 5-4-1 non sono disponibili: restano solo 4 difensori.</p><div class="grid">`+Object.keys(PROF).map(k=>{const m=CH[k],b=build(k,m),bm=bestMod(k);
+ return `<article class="card fcard"><h3>${PROF[k].n} <span class="score" aria-label="Punteggio ${b.score} su 100">${b.score}<small>/100</small></span></h3><p class="meta">${PROF[k].d}</p>
+ <div class="mods" role="group" aria-label="Modulo ${PROF[k].n}">${Object.keys(MODS).map(x=>`<button type="button" data-k="${k}" data-m="${x}" aria-pressed="${x===m}" ${valid(x)?'':'disabled title="Difensori insufficienti"'}>${x}${x===bm?' ★':''}</button>`).join('')}</div>
+ ${pitch(b)}<p class="meta">Affidabilità ${b.rel}% · ★ modulo con il punteggio più alto: ${bm} (${build(k,bm).score})</p>
+ <p><b>Panchina:</b> ${b.bench.map(x=>`${x.p[0]} <span class="meta">${x.p[1]} ${x.s}</span>`).join(' · ')}</p><p class="meta">Non disponibili: ${OUT}</p>
+ <div class="verdict"><b>Trascinatori:</b> ${[...b.xi].sort((x,y)=>y.s-x.s).slice(0,3).map(x=>`${x.p[0]} (${x.s})`).join(', ')}.${b.xi.some(x=>x.C<1)?` <b>Rischi:</b> ${b.xi.filter(x=>x.C<1).map(x=>`${x.p[0]}, ${x.g[4][0].toLowerCase()+x.g[4].slice(1)}`).join('; ')}.`:''}</div></article>`}).join('')+'</div>';}
+$('#gF').addEventListener('click',e=>{const b=e.target.closest('button[data-m]');if(!b||b.disabled)return;CH[b.dataset.k]=b.dataset.m;rF();rD();});
+const rD=()=>{const b=build('principale',CH.principale);$('#f1').innerHTML=`<p class="meta">Principale · ${CH.principale} · punteggio <b>${b.score}</b>/100</p>${pitch(b)}<p class="meta"><a href="#giornata">Cambia modulo e vedi le altre formazioni</a></p>`};
+rF();
+// self-check: ogni formazione valida ha 11 titolari, 1 portiere, nessun doppione
+Object.keys(PROF).forEach(k=>Object.keys(MODS).filter(valid).forEach(m=>{const b=build(k,m);console.assert(b.xi.length===11&&b.rows[3].length===1&&new Set(b.xi.map(x=>x.p[0])).size===11,'formazione non valida',k,m)}));
+
+// dashboard
+const f1=n=>n.toFixed(1).replace('.',','),f2=n=>n.toFixed(2).replace('.',',');
+const tip=document.getElementById('tip');
+const showTip=(e,h)=>{tip.innerHTML=h;tip.style.display='block';const x=Math.min(e.clientX+14,innerWidth-270);tip.style.left=x+'px';tip.style.top=(e.clientY+14)+'px'};
+const hideTip=()=>tip.style.display='none';
+{const best=(f,dir)=>[...T].sort((a,b)=>dir*(f(a)-f(b)))[0];
+ const ix=best(t=>t[6],-1),dj=best(t=>t[8],1),op=best(t=>t[5]-t[6],-1),up=best(t=>t[5]-t[6],1),tp=Object.entries(FM).sort((a,b)=>b[1][1]-a[1][1])[0];
+ $('#kpis').innerHTML=[[f1(ix[6]),`xG Opta dell'${ix[0]}, il volume offensivo più alto`,''],[f1(dj[8]),`xG concessi dalla ${dj[0]}, la miglior difesa`,''],['+'+f1(op[5]-op[6]),`gol della ${op[0]} oltre gli xG: rendimento difficile da tenere`,'r'],['−'+f1(Math.abs(up[5]-up[6])),`gol del ${up[0]} sotto gli xG: crea ma non segna`,'r'],[f2(tp[1][1]),`voto medio FotMob di ${tp[0]}, il più alto dei nostri 25`,'']].map(([n,s,c])=>`<div class="kpi ${c}"><b class="big">${n}</b><span>${s}</span></div>`).join('');}
+// grafico a dispersione xG / xG concessi
+{const W=720,H=420,m={l:48,r:16,t:14,b:42},x0=10,x1=40,y0=8,y1=32;
+ const X=v=>m.l+(v-x0)/(x1-x0)*(W-m.l-m.r),Y=v=>H-m.b-(v-y0)/(y1-y0)*(H-m.t-m.b);
+ const ax=T.reduce((s,t)=>s+t[6],0)/T.length,ay=T.reduce((s,t)=>s+t[8],0)/T.length;
+ // etichette solo dove non si sovrappongono; le altre squadre si leggono al passaggio del mouse
+ const LB={Inter:[8,4,'start'],Roma:[8,4,'start'],Juventus:[8,4,'start'],Napoli:[8,4,'start'],Lazio:[0,-12,'middle'],Como:[-8,4,'end'],Milan:[0,20,'middle'],Frosinone:[8,4,'start'],Sassuolo:[0,-12,'middle'],Parma:[-8,4,'end'],Venezia:[-8,4,'end'],Fiorentina:[8,4,'start'],Genoa:[-8,4,'end']};
+ let g='';for(let v=10;v<=40;v+=5)g+=`<line class="gl" x1="${X(v)}" x2="${X(v)}" y1="${m.t}" y2="${H-m.b}"/><text x="${X(v)}" y="${H-m.b+16}" text-anchor="middle">${v}</text>`;
+ for(let v=10;v<=30;v+=5)g+=`<line class="gl" x1="${m.l}" x2="${W-m.r}" y1="${Y(v)}" y2="${Y(v)}"/><text x="${m.l-8}" y="${Y(v)+4}" text-anchor="end">${v}</text>`;
+ g+=`<line class="avg" x1="${X(ax)}" x2="${X(ax)}" y1="${m.t}" y2="${H-m.b}"/><line class="avg" x1="${m.l}" x2="${W-m.r}" y1="${Y(ay)}" y2="${Y(ay)}"/>`;
+ g+=`<text x="${(W+m.l)/2}" y="${H-6}" text-anchor="middle">xG prodotti →</text><text transform="translate(12,${(H-m.b+m.t)/2}) rotate(-90)" text-anchor="middle">xG concessi (più in basso è meglio)</text>`;
+ g+=T.map(t=>{const l=LB[t[0]];return `<circle class="pt" r="6" cx="${X(t[6])}" cy="${Y(t[8])}"/>${l?`<text class="lab" x="${X(t[6])+l[0]}" y="${Y(t[8])+l[1]}" text-anchor="${l[2]}">${t[0]}</text>`:''}<circle class="hit" r="14" cx="${X(t[6])}" cy="${Y(t[8])}" data-i="${T.indexOf(t)}"/>`}).join('');
+ $('#scat').innerHTML=`<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Grafico a dispersione: xG prodotti e xG concessi delle 20 squadre">${g}</svg>`;
+ $('#scat').addEventListener('mousemove',e=>{const i=e.target.dataset?.i;if(i==null)return hideTip();const t=T[i];showTip(e,`<b>${t[0]}</b> · ${t[1]}° posto<br>${fmt(t[6])} xG prodotti, ${t[5]} gol<br>${fmt(t[8])} xG concessi, ${t[7]} gol subiti`)});
+ $('#scat').addEventListener('mouseleave',hideTip);
+ $('#scatT').innerHTML=`<table class="mini"><thead><tr><th>Squadra</th><th>xG</th><th>Gol</th><th>xG concessi</th><th>Gol subiti</th></tr></thead><tbody>${[...T].sort((a,b)=>b[6]-a[6]).map(t=>`<tr><td>${t[0]}</td><td>${fmt(t[6])}</td><td>${t[5]}</td><td>${fmt(t[8])}</td><td>${t[7]}</td></tr>`).join('')}</tbody></table>`;}
+// voti FotMob: punto su scala 6–8 (un punteggio, non una quantità: niente barra da zero)
+{const lo=6.2,hi=7.7,L=P.filter(p=>FM[p[0]]).sort((a,b)=>FM[b[0]][1]-FM[a[0]][1]);
+ $('#rat').innerHTML=L.map(p=>`<div class="rrow ${p[22]?'r':''}" data-t="${p[0]} · ${p[2]}: voto medio ${f2(FM[p[0]][1])}, ${f1(FM[p[0]][2])} xA"><span>${p[22]?'★ ':''}${p[0]}</span><div class="rtrack"><i style="left:${(FM[p[0]][1]-lo)/(hi-lo)*100}%"></i></div><span>${f2(FM[p[0]][1])}</span></div>`).join('')+`<div class="raxis"><span></span><div><span>${f1(lo)}</span><span>${f2((lo+hi)/2)}</span><span>${f1(hi)}</span></div><span></span></div>`;
+ $('#rat').addEventListener('mousemove',e=>{const r=e.target.closest('.rrow');r?showTip(e,r.dataset.t):hideTip()});$('#rat').addEventListener('mouseleave',hideTip);}
+// impatto giornata 15 e formazione principale
+{const G={ALTO:'Impatto alto',MEDIO:'Impatto medio',BASSO:'Impatto basso',FUORI:'Indisponibili'};
+ $('#impd').innerHTML='<div class="ilist">'+Object.keys(G).map(k=>{const l=GI.filter(g=>g[8]===k);return `<div><span class="imp ${k}">${G[k]} · ${l.length}</span> ${l.map(g=>`${g[0]} <span class="meta">(${g[2].replace(/ \(.*\)/,'')})</span>`).join(', ')}</div>`}).join('')+'</div>';
+ rD();}
+
+// navigazione
+const ids=['dashboard','giornata','squadre','giocatori'];
+function route(){const h=location.hash.slice(1),c=ids.includes(h)?h:'dashboard';ids.forEach(i=>$('#'+i).hidden=i!==c);document.querySelectorAll('#nav a').forEach(a=>a.getAttribute('href')==='#'+c?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'))}
+addEventListener('hashchange',route);route();
+}
+</script>
+</body>
+</html>
