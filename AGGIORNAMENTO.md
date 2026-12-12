@@ -11,12 +11,14 @@ Ora di riferimento: Europe/Rome. Calcola l'ora attuale con `TZ=Europe/Rome date 
 1. Leggi `GN` in `index.html` (la giornata mostrata ora) e `calendario.json`.
 2. `calendario.json` ha questa forma:
    ```json
-   {"giornata": 16, "primo_calcio": "2026-12-19T15:00:00+01:00", "partita": "Lecce-Juventus", "fonte": "https://...", "controllato": "2026-12-12T17:30:00+01:00"}
+   {"giornata": 16, "primo_calcio": "2026-12-19T15:00:00+01:00", "partita": "Lecce-Juventus", "fonte": "https://...", "controllato": "2026-12-12T17:30:00+01:00", "confermato": true}
    ```
-3. Se il file manca, se `giornata` non è `GN + 1`, o se `controllato` ha più di 24 ore: cerca sul web il calendario ufficiale e l'orario della prima partita della giornata `GN + 1`, poi riscrivi `calendario.json`. Se gli orari non sono ancora stati ufficializzati, metti `"primo_calcio": null`.
-4. Decidi:
-   - `primo_calcio` è `null` oppure mancano **più di 4 ore**: niente da fare. Se hai cambiato solo `calendario.json`, fai commit e push di quel file (vedi punto 4) e termina.
-   - Mancano **tra 0 e 4 ore** e `GN` è ancora la giornata precedente: esegui l'aggiornamento (punto 2).
+3. Se il file manca, se `giornata` non è `GN + 1`, se `controllato` ha più di 24 ore, oppure se `confermato` è `false` e mancano meno di 30 ore: cerca sul web il calendario ufficiale e l'orario della prima partita della giornata `GN + 1`, poi riscrivi `calendario.json`. La fonte deve essere **legaseriea.it**. Se lì non trovi l'orario, va bene un'altra fonte solo se due fonti indipendenti concordano: in quel caso scrivi `"confermato": false`; con legaseriea.it scrivi `"confermato": true`. Se gli orari non sono ancora stati ufficializzati, metti `"primo_calcio": null`.
+4. Calcola le ore mancanti con un comando, non a mente:
+   `node -e "const c=require('./calendario.json');console.log(c.primo_calcio?((new Date(c.primo_calcio)-Date.now())/36e5).toFixed(1):'null')"`
+5. Decidi in base a quel numero:
+   - `primo_calcio` è `null` oppure mancano **più di 4 ore**: niente da fare. Se hai cambiato solo `calendario.json`, fai commit e push di quel file (vedi la sezione 4) e termina.
+   - Mancano **tra 0 e 4 ore** e `GN` è ancora la giornata precedente: esegui l'aggiornamento (sezione 2).
    - La giornata è già iniziata: non aggiornare (l'analisi non è più "pre-partita"), scrivi nel resoconto che l'aggiornamento è saltato e passa `calendario.json` alla giornata successiva.
 
 ## 2. L'aggiornamento
