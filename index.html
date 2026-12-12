@@ -113,7 +113,7 @@ footer .src{font-size:12px;line-height:1.5;margin-top:10px}
  <h1>Scouting Serie A 2026/27</h1>
  <p>Match analysis e scouting sulla Serie A 2026/27 dopo 14 giornate: 20 squadre e 25 giocatori, ognuno con 7 qualità e 7 difetti, valutati sul metro di un top club europeo. Dati aggiornati al 12/12/2026.</p>
  <nav id="nav">
-  <a href="#dashboard">Dashboard</a><a href="#giornata">Giornata 15</a><a href="#squadre">Squadre</a><a href="#giocatori">Giocatori</a>
+  <a href="#dashboard">Dashboard</a><a href="#giornata">Giornata <span class="gn"></span></a><a href="#squadre">Squadre</a><a href="#giocatori">Giocatori</a>
  </nav>
 </div></header>
 <main class="wrap">
@@ -124,18 +124,18 @@ footer .src{font-size:12px;line-height:1.5;margin-top:10px}
   <div class="panel wide"><h3>Come giocano le 20 squadre</h3><p class="note">xG prodotti contro xG concessi, dati Opta delle prime 14 giornate. In basso a destra le squadre che creano tanto e concedono poco. Le linee tratteggiate sono le medie del campionato. Passa sopra un punto per i dettagli.</p><div id="scat"></div>
    <details><summary>Vedi i dati in tabella</summary><div id="scatT"></div></details></div>
   <div class="panel"><h3>Voto medio FotMob dei nostri giocatori</h3><p class="note"><span class="dot r"></span> ★ profili da top club &nbsp; <span class="dot"></span> altri</p><div id="rat"></div></div>
-  <div class="panel"><h3>Giornata 15: chi può incidere</h3><div id="impd"></div><h3 style="margin-top:22px">Formazione principale</h3><div id="f1"></div></div>
+  <div class="panel"><h3>Giornata <span class="gn"></span>: chi può incidere</h3><div id="impd"></div><h3 style="margin-top:22px">Formazione principale</h3><div id="f1"></div></div>
  </div>
 </section>
 <section id="giornata" hidden>
- <h2>Giornata 15: le 3 formazioni</h2>
- <p class="note">Analisi del 12/12/2026 alle 15:15. Udinese-Frosinone è già finita 2-3, Cagliari-Venezia è in corso. Le altre partite si giocano tra sabato e lunedì. Le probabili formazioni vengono da Fantacalcio.it e Sky Sport; dove le due fonti non concordano è scritto nella scheda.</p>
+ <h2>Giornata <span class="gn"></span>: le 3 formazioni</h2>
+ <p class="note" id="gnote"></p>
 <div id="gF"></div>
 </section>
 <section id="squadre" hidden>
  <h2>Le 20 squadre</h2>
  <p class="note">Tocca una squadra per aprire la scheda completa.</p>
- <p class="note">In ogni scheda c'è l'analisi della partita della 15ª giornata, squadra e avversario, quando gioca almeno uno dei nostri 25 giocatori.</p>
+ <p class="note">In ogni scheda c'è l'analisi della partita della <span class="gn"></span>ª giornata, squadra e avversario, quando gioca almeno uno dei nostri 25 giocatori.</p>
  <div class="bar"><input id="tq" type="search" placeholder="Cerca squadra o allenatore" aria-label="Cerca squadra"><select id="ts" aria-label="Ordina squadre"><option value="pos">Ordina per classifica</option><option value="xg">xG prodotti</option><option value="xga">xG concessi (meno è meglio)</option><option value="diff">Gol meno xG</option><option value="poss">Possesso</option></select><button type="button" data-all="tlist" data-v="1">Apri tutte</button><button type="button" data-all="tlist" data-v="0">Chiudi tutte</button></div>
  <div class="grid" id="tlist"></div>
 </section>
@@ -150,7 +150,7 @@ footer .src{font-size:12px;line-height:1.5;margin-top:10px}
 
 </main>
 <div id="tip" role="tooltip"></div>
-<footer><div class="wrap">Analisi del 12/12/2026. Le probabili formazioni e le condizioni fisiche cambiano: ricontrolla prima di ogni partita.<div class="src"><p><b>Fonti:</b> <b>FotMob</b> (fotmob.com), consultato il 12/12: voto medio partita per partita e xA. Dalla scheda di ogni giocatore si aprono heatmap e mappa dei tiri. · <b>Video:</b> highlights gratuiti su YouTube (canale ufficiale Serie A e DAZN), collegati da ogni scheda giocatore. · <b>Opta Analyst</b> (theanalyst.com), consultato il 12/12 tramite Chrome: xG, tiri, conduzioni, contrasti e duelli fino alla 14ª giornata, per chi ha almeno 450 minuti. · <b>FBref</b>, consultato il 12/12: statistiche dei portieri (parate, clean sheet, rigori). Quest'anno FBref non pubblica xG né statistiche avanzate. · <b>Lega Serie A</b> (legaseriea.it), statistiche ufficiali 2026/27 consultate il 12/12: xG, tiri, possesso, passaggi, intercetti e recuperi. · <b>Fantacalcio.it:</b> schede giocatore (altezza, nascita, piede, profilo tecnico redazionale), media voto, infermeria e probabili formazioni. · <b>Sky Sport:</b> probabili formazioni del 12/12. · <b>Wikipedia:</b> classifica, allenatori e risultati all'11/12.</p><p><b>Limiti:</b> Niente dati di tracking completi: le alternative gratuite sono le heatmap di FotMob e gli highlights. SkillCorner e StatsBomb pubblicano tracking gratuito solo per poche partite del passato, non per questa Serie A. WhoScored blocca l'accesso automatico. · Sofascore richiede un captcha: al suo posto ci sono i voti di FotMob. · Opta e Lega Serie A misurano in modo diverso xG e intercetti (per esempio Frattesi: 4,48 xG per Opta, 5,02 per la Lega). Nelle schede ci sono entrambi i valori. · Udinese e Frosinone hanno 15 partite, le altre 14. · I "tocchi in area" corrispondono alla sigla TINAAVV usata dalla Lega.</p></div></div></footer>
+<footer><div class="wrap">Analisi della giornata del <span class="gd"></span>. Le probabili formazioni e le condizioni fisiche cambiano: ricontrolla prima di ogni partita.<div class="src"><p><b>Fonti:</b> <b>FotMob</b> (fotmob.com), consultato il 12/12: voto medio partita per partita e xA. Dalla scheda di ogni giocatore si aprono heatmap e mappa dei tiri. · <b>Video:</b> highlights gratuiti su YouTube (canale ufficiale Serie A e DAZN), collegati da ogni scheda giocatore. · <b>Opta Analyst</b> (theanalyst.com), consultato il 12/12 tramite Chrome: xG, tiri, conduzioni, contrasti e duelli fino alla 14ª giornata, per chi ha almeno 450 minuti. · <b>FBref</b>, consultato il 12/12: statistiche dei portieri (parate, clean sheet, rigori). Quest'anno FBref non pubblica xG né statistiche avanzate. · <b>Lega Serie A</b> (legaseriea.it), statistiche ufficiali 2026/27 consultate il 12/12: xG, tiri, possesso, passaggi, intercetti e recuperi. · <b>Fantacalcio.it:</b> schede giocatore (altezza, nascita, piede, profilo tecnico redazionale), media voto, infermeria e probabili formazioni. · <b>Sky Sport:</b> probabili formazioni del 12/12. · <b>Wikipedia:</b> classifica, allenatori e risultati all'11/12.</p><p><b>Limiti:</b> Niente dati di tracking completi: le alternative gratuite sono le heatmap di FotMob e gli highlights. SkillCorner e StatsBomb pubblicano tracking gratuito solo per poche partite del passato, non per questa Serie A. WhoScored blocca l'accesso automatico. · Sofascore richiede un captcha: al suo posto ci sono i voti di FotMob. · Opta e Lega Serie A misurano in modo diverso xG e intercetti (per esempio Frattesi: 4,48 xG per Opta, 5,02 per la Lega). Nelle schede ci sono entrambi i valori. · Udinese e Frosinone hanno 15 partite, le altre 14. · I "tocchi in area" corrispondono alla sigla TINAAVV usata dalla Lega.</p></div></div></footer>
 
 <script>
 {
@@ -209,6 +209,10 @@ const $=s=>document.querySelector(s),fmt=n=>String(Math.round(n*100)/100).replac
 const p90=(p,v)=>p[4]?v*90/p[4]:0;
 const li=a=>a.map(x=>`<li>${x}</li>`).join('');
 
+// ===== DATI DELLA GIORNATA: l'aggiornamento automatico modifica solo GN, GD, GNOTE, GI e GM (vedi AGGIORNAMENTO.md) =====
+const GN=15; // numero della giornata
+const GD='12/12/2026 alle 15:15'; // data e ora dell'analisi
+const GNOTE="Analisi del 12/12/2026 alle 15:15. Udinese-Frosinone è già finita 2-3, Cagliari-Venezia è in corso. Le altre partite si giocano tra sabato e lunedì. Le probabili formazioni vengono da Fantacalcio.it e Sky Sport; dove le due fonti non concordano è scritto nella scheda.";
 // impatto [nome, club, avversario, quando, stato, duello, dove incide, limiti, impatto]
 const GI=[
 ['Stankovic F.','Venezia','Cagliari (fuori)','Sab 15:00, in corso','Titolare','Contro Nzola e Maldini','Il Cagliari tira poco (141 tiri, 15,7 xG) ed è senza Mendy: poche conclusioni pulite. Le uscite alte servono contro i cross.','Il Venezia ha 0 punti in trasferta e concede 27 xG; posizionamento ancora da migliorare.','MEDIO'],
@@ -277,7 +281,7 @@ const GM=[
 // squadre
 // partita della giornata dentro la scheda: m[3] e m[4] sono le due squadre, nome prima della parentesi
 const tn=x=>x[0].split(' (')[0];
-const mt=t=>{const m=GM.find(m=>tn(m[3])===t[0]||tn(m[4])===t[0]);if(!m)return'<p class="meta" style="margin-top:12px">Giornata 15: nessuno dei nostri 25 giocatori in campo.</p>';const[me,op]=tn(m[3])===t[0]?[m[3],m[4]]:[m[4],m[3]];return `<div class="match" style="margin:14px 0 0"><h4>Giornata 15: ${m[0]}</h4><p class="meta">${m[1]} · Seguiamo: ${m[2]}</p><div class="two"><div><h4>${me[0]}</h4>${me[1]}</div><div><h4>Avversario: ${op[0]}</h4>${op[1]}</div></div><p><b>Dove si decide:</b> ${m[5]}</p><p><b>Scenario:</b> ${m[6]}</p></div>`};
+const mt=t=>{const m=GM.find(m=>tn(m[3])===t[0]||tn(m[4])===t[0]);if(!m)return'<p class="meta" style="margin-top:12px">Giornata '+GN+': nessuno dei nostri 25 giocatori in campo.</p>';const[me,op]=tn(m[3])===t[0]?[m[3],m[4]]:[m[4],m[3]];return `<div class="match" style="margin:14px 0 0"><h4>Giornata 15: ${m[0]}</h4><p class="meta">${m[1]} · Seguiamo: ${m[2]}</p><div class="two"><div><h4>${me[0]}</h4>${me[1]}</div><div><h4>Avversario: ${op[0]}</h4>${op[1]}</div></div><p><b>Dove si decide:</b> ${m[5]}</p><p><b>Scenario:</b> ${m[6]}</p></div>`};
 // schede comprimibili: ricorda quelle aperte quando filtri o riordini
 const op=id=>new Set([...document.querySelectorAll(id+' details[open]')].map(d=>d.dataset.k));
 document.addEventListener('click',e=>{const b=e.target.closest('[data-all]');if(b)document.querySelectorAll('#'+b.dataset.all+' details.fold').forEach(d=>d.open=b.dataset.v==='1')});
@@ -296,7 +300,7 @@ const FB={'Muric':[70.8,1,'0/1'],'Skorupski':[69,3,'2/4'],'Stankovic F.':[67.5,2
 const v=x=>x==null?'—':fmt(x);
 const ext=p=>FB[p[0]]?`<p class="meta"><b>FBref:</b> ${fmt(FB[p[0]][0])}% di parate · ${FB[p[0]][1]} clean sheet · rigori parati ${FB[p[0]][2]}</p>`:O[p[0]]?`<p class="meta"><b>Opta:</b> ${v(O[p[0]][0])} xG · ${v(O[p[0]][1])} tiri (${v(O[p[0]][2])} in porta) · ${v(O[p[0]][3])} conduzioni progressive, ${v(O[p[0]][4])} finite in occasione · ${O[p[0]][5]} contrasti · duelli vinti: ${v(O[p[0]][6])}% aerei, ${v(O[p[0]][7])}% a terra</p>`:`<p class="meta">Opta: sotto i 450 minuti, non nella tabella.</p>`;
 // impatto della giornata dentro la scheda giocatore
-const imp=p=>{const g=GI.find(x=>x[0]===p[0]);if(!g)return'';return `<div class="match" style="margin:12px 0 0"><h4>Giornata 15: ${g[1]} contro ${g[2]} <span class="imp ${g[8]}">${g[8]==='FUORI'?'Indisponibile':'Impatto '+g[8].toLowerCase()}</span></h4><p class="meta">${g[3]} · ${g[4]}</p>${g[8]==='FUORI'?`<p>${g[7]}</p>`:`<p><b>Duello:</b> ${g[5]}</p><p><b>Dove incide:</b> ${g[6]}</p><p><b>Cosa lo limita:</b> ${g[7]}</p>`}</div>`};
+const imp=p=>{const g=GI.find(x=>x[0]===p[0]);if(!g)return'';return `<div class="match" style="margin:12px 0 0"><h4>Giornata ${GN}: ${g[1]} contro ${g[2]} <span class="imp ${g[8]}">${g[8]==='FUORI'?'Indisponibile':'Impatto '+g[8].toLowerCase()}</span></h4><p class="meta">${g[3]} · ${g[4]}</p>${g[8]==='FUORI'?`<p>${g[7]}</p>`:`<p><b>Duello:</b> ${g[5]}</p><p><b>Dove incide:</b> ${g[6]}</p><p><b>Cosa lo limita:</b> ${g[7]}</p>`}</div>`};
 // FotMob: [id/slug, voto medio, xA]
 const FM={"Taylor K.":["970565/kenneth-taylor",7.54,1.8],"Diouf":["1254297/andy-diouf",7.53,2.5],"Carlos Augusto":["940829/carlos-augusto",7.47,2],"Diao":["1434889/assane-diao",7.39,1],"De Bruyne":["169200/kevin-de-bruyne",7.28,2.8],"Bernardeschi":["414245/federico-bernardeschi",7.21,1.7],"Frattesi":["815431/davide-frattesi",7.14,1.4],"Ekkelenkamp":["934156/jurgen-ekkelenkamp",7.13,1],"Zaniolo":["818893/nicolo-zaniolo",7.08,2],"Skorupski":["178732/ukasz-skorupski",7.03,0],"Muric":["760752/arijanet-muric",7.03,0],"Stankovic F.":["1130600/filip-stankovic",7,0],"Laurientè":["935769/armand-lauriente",6.99,2.1],"Tiago Gabriel":["1574492/tiago-gabriel",6.95,0.1],"Gallo":["879065/antonino-gallo",6.94,2.3],"Comuzzo":["1529222/pietro-comuzzo",6.94,0.3],"Pellegrino M.":["1224237/mateo-pellegrino",6.89,0.8],"Hojlund":["1199272/rasmus-hojlund",6.87,1.2],"Esposito Se.":["1030212/sebastiano-esposito",6.85,1.5],"Vojvoda":["560945/mergim-vojvoda",6.84,1.5],"Bernabè":["951714/adrian-bernabe",6.7,1],"Solet":["866708/oumar-solet",6.66,0.2],"Bartesaghi":["1385856/davide-bartesaghi",6.59,0.7],"Gnonto":["1107286/wilfried-gnonto",6.36,0.4]};
 const fm=p=>{const q=encodeURIComponent(p[0].replace(/ [A-Z][a-z]?\.$/,'')+' '+p[2]+' highlights 2026');const f=FM[p[0]];return `<p class="meta links">${f?`<b>FotMob:</b> voto medio ${fmt(f[1])} · ${fmt(f[2])} xA · <a href="https://www.fotmob.com/it/players/${f[0]}" target="_blank" rel="noopener">heatmap e mappa dei tiri</a> · `:''}<a href="https://www.youtube.com/results?search_query=${q}" target="_blank" rel="noopener">highlights video</a></p>`};
@@ -370,12 +374,13 @@ const hideTip=()=>tip.style.display='none';
 {const lo=6.2,hi=7.7,L=P.filter(p=>FM[p[0]]).sort((a,b)=>FM[b[0]][1]-FM[a[0]][1]);
  $('#rat').innerHTML=L.map(p=>`<div class="rrow ${p[22]?'r':''}" data-t="${p[0]} · ${p[2]}: voto medio ${f2(FM[p[0]][1])}, ${f1(FM[p[0]][2])} xA"><span>${p[22]?'★ ':''}${p[0]}</span><div class="rtrack"><i style="left:${(FM[p[0]][1]-lo)/(hi-lo)*100}%"></i></div><span>${f2(FM[p[0]][1])}</span></div>`).join('')+`<div class="raxis"><span></span><div><span>${f1(lo)}</span><span>${f2((lo+hi)/2)}</span><span>${f1(hi)}</span></div><span></span></div>`;
  $('#rat').addEventListener('mousemove',e=>{const r=e.target.closest('.rrow');r?showTip(e,r.dataset.t):hideTip()});$('#rat').addEventListener('mouseleave',hideTip);}
-// impatto giornata 15 e formazione principale
+// impatto della giornata e formazione principale
 {const G={ALTO:'Impatto alto',MEDIO:'Impatto medio',BASSO:'Impatto basso',FUORI:'Indisponibili'};
  $('#impd').innerHTML='<div class="ilist">'+Object.keys(G).map(k=>{const l=GI.filter(g=>g[8]===k);return `<div><span class="imp ${k}">${G[k]} · ${l.length}</span> ${l.map(g=>`${g[0]} <span class="meta">(${g[2].replace(/ \(.*\)/,'')})</span>`).join(', ')}</div>`}).join('')+'</div>';
  rD();}
 
 // navigazione
+document.querySelectorAll('.gn').forEach(e=>e.textContent=GN);document.querySelectorAll('.gd').forEach(e=>e.textContent=GD);$('#gnote').textContent=GNOTE;
 const ids=['dashboard','giornata','squadre','giocatori'];
 function route(){const h=location.hash.slice(1),c=ids.includes(h)?h:'dashboard';ids.forEach(i=>$('#'+i).hidden=i!==c);document.querySelectorAll('#nav a').forEach(a=>a.getAttribute('href')==='#'+c?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'))}
 addEventListener('hashchange',route);route();
